@@ -14,6 +14,23 @@ SKILL_SRC="${SCRIPT_DIR}/SKILL.md"
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'
 BLUE='\033[0;34m'; CYAN='\033[0;36m'; BOLD='\033[1m'; NC='\033[0m'
 
+# ── Banner ──────────────────────────────────────────────
+show_banner() {
+  echo ""
+  echo -e "${CYAN}"
+  cat << 'BANNER'
+  ___     _              _____
+ |_ _| __| | ___  __ _  |  ___|__  _ __ __ _  ___
+  | | / _` |/ _ \/ _` | | |_ / _ \| '__/ _` |/ _ \
+  | || (_| |  __/ (_| | |  _| (_) | | | (_| |  __/
+ |___|\__,_|\___|\__,_| |_|  \___/|_|  \__, |\___|
+                                        |___/
+BANNER
+  echo -e "${NC}"
+  echo -e "  ${BOLD}v${VERSION}${NC} — Structured opportunity discovery & idea generation"
+  echo ""
+}
+
 # ── Agent definitions ──────────────────────────────────
 # Format: name|global_path_template|project_path_template|format_type
 # format_type: claude-skill | mdc | plain | copilot
@@ -266,9 +283,7 @@ main() {
     exit 1
   fi
 
-  echo ""
-  echo -e "${BOLD}${CYAN}⚒  Idea Forge v${VERSION} Installer${NC}"
-  echo ""
+  show_banner
 
   # Handle uninstall
   if [ "$UNINSTALL" = true ]; then
