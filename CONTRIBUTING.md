@@ -1,12 +1,12 @@
-# Contributing to Idea Forge
+# Contributing to noidea
 
-Thanks for your interest in improving Idea Forge.
+Thanks for your interest in improving noidea.
 
 ## Ways to Contribute
 
 - **New domain templates** — Add specialized knowledge for domains like healthcare, education, fintech
 - **Scoring improvements** — Improve the evaluation matrix dimensions and scoring logic
-- **Case studies** — Share real projects built from Idea Forge suggestions (what worked, what didn't)
+- **Case studies** — Share real projects built from noidea suggestions (what worked, what didn't)
 - **Translations** — Translate the skill to additional languages
 - **Bug reports** — If the skill produces poor suggestions or gets stuck, open an issue
 
@@ -25,12 +25,12 @@ Run `bash -n install.sh`, then install into a temporary git repo. Never install 
 
 ```bash
 d=$(mktemp -d) && cd "$d" && git init -q
-/path/to/idea-forge/install.sh -t claude -l -f
+/path/to/noidea/install.sh -t claude -l -f
 find .claude -type f          # SKILL.md plus references/*.md
-/path/to/idea-forge/install.sh -t cursor -l -f   # single file with references inlined
-/path/to/idea-forge/install.sh -u -t claude -l
+/path/to/noidea/install.sh -t cursor -l -f   # single file with references inlined
+/path/to/noidea/install.sh -u -t claude -l
 printf '# mine\n' > AGENTS.md                    # shared file with your own content
-/path/to/idea-forge/install.sh -t agents -f && /path/to/idea-forge/install.sh -u -t agents
+/path/to/noidea/install.sh -t agents -f && /path/to/noidea/install.sh -u -t agents
 cat AGENTS.md                                    # only '# mine' should remain
 ```
 

@@ -1,4 +1,4 @@
-# Idea Forge
+# noidea
 
 <p align="center">
   <a href="README.md">English</a> | <a href="README_CN.md">中文</a>
@@ -7,10 +7,12 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Claude%20Code-Skill-6C4DFF?style=flat-square&logo=anthropic" alt="Claude Code Skill">
   <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="License: MIT">
-  <img src="https://img.shields.io/badge/version-2.0.0-333?style=flat-square" alt="Version 2.0.0">
+  <img src="https://img.shields.io/badge/version-3.0.0-333?style=flat-square" alt="Version 3.0.0">
 </p>
 
 一个用于 [Claude Code](https://claude.ai/code) 的技能（也可安装到 Cursor、Copilot、Windsurf 等 10 多种 Agent），把"我没有任何想法"变成一份简短、具体、可执行的项目创意清单。你不需要填问卷：它会自行推断你的画像，先给出创意，最多在之后问一个可选问题。
+
+> 本项目原名 **Idea Forge**（`idea-forge`）。从 v3.0.0 起命令改为 `/noidea`。重新运行安装脚本会把旧安装迁移到新名字：迁移 Copilot / AGENTS.md 中的内容段，并删除旧的 `idea-forge` 技能文件（不加 `-f` 时会先询问）。`IDEA_FORGE_REF` 仍可作为 `NOIDEA_REF` 的别名使用。
 
 ## 功能特性
 
@@ -77,18 +79,18 @@
 
 | Agent              | 标识       | 安装路径                               |
 | ------------------ | ---------- | -------------------------------------- |
-| **Claude Code**    | `claude`   | `.claude/skills/idea-forge/SKILL.md` + `references/` |
-| **Cursor**         | `cursor`   | `.cursor/rules/idea-forge.mdc`         |
-| **Windsurf**       | `windsurf` | `.windsurf/rules/idea-forge.md`        |
+| **Claude Code**    | `claude`   | `.claude/skills/noidea/SKILL.md` + `references/` |
+| **Cursor**         | `cursor`   | `.cursor/rules/noidea.mdc`         |
+| **Windsurf**       | `windsurf` | `.windsurf/rules/noidea.md`        |
 | **GitHub Copilot** | `copilot`  | `.github/copilot-instructions.md`      |
-| **Cline**          | `cline`    | `.clinerules/idea-forge.md`            |
-| **Hermes Agent**   | `hermes`   | `.hermes/skills/idea-forge/SKILL.md` + `references/` |
-| **OpenCode**       | `opencode` | `.opencode/skills/idea-forge/SKILL.md` + `references/` |
-| **Reasonix**       | `reasonix` | `.reasonix/skills/idea-forge.md`       |
+| **Cline**          | `cline`    | `.clinerules/noidea.md`            |
+| **Hermes Agent**   | `hermes`   | `.hermes/skills/noidea/SKILL.md` + `references/` |
+| **OpenCode**       | `opencode` | `.opencode/skills/noidea/SKILL.md` + `references/` |
+| **Reasonix**       | `reasonix` | `.reasonix/skills/noidea.md`       |
 | **Aider**          | `aider`    | `.aider.conf.md`                       |
-| **OpenAI Codex**   | `codex`    | `.codex/rules/idea-forge.md`           |
-| **Gemini CLI**     | `gemini`   | `.gemini/rules/idea-forge.md`          |
-| **Roo Code**       | `roo`      | `.roo/rules/idea-forge.md`             |
+| **OpenAI Codex**   | `codex`    | `.codex/rules/noidea.md`           |
+| **Gemini CLI**     | `gemini`   | `.gemini/rules/noidea.md`          |
+| **Roo Code**       | `roo`      | `.roo/rules/noidea.md`             |
 | **AGENTS.md**      | `agents`   | `AGENTS.md`（通用多工具格式）          |
 
 运行 `./install.sh --list` 查看所有支持的 Agent 及其路径。
@@ -97,23 +99,23 @@
 
 - 技能目录型 Agent（Claude Code、Hermes、OpenCode）：把 `references/*.md` 复制到 `SKILL.md` 旁边。
 - 单文件型 Agent（Cursor、Windsurf、Copilot、Cline、Aider、Codex、Gemini、Roo、Reasonix、AGENTS.md）：把参考文件按标题追加到同一个文件中。
-- 远程安装会下载 `SKILL.md` 和每个参考文件，任一文件下载失败则安装失败（退出码非零）。可用 `IDEA_FORGE_REF=<tag 或 commit>` 固定版本（默认 `main`）。
-- Copilot 和 AGENTS.md 文件里也有你自己的指令。Idea Forge 只写入 `<!-- idea-forge:start -->` 与 `<!-- idea-forge:end -->` 两个标记之间的内容；重复安装只更新这一段，文件其余内容不动。
+- 远程安装会下载 `SKILL.md` 和每个参考文件，任一文件下载失败则安装失败（退出码非零）。可用 `NOIDEA_REF=<tag 或 commit>` 固定版本（默认 `main`）。
+- Copilot 和 AGENTS.md 文件里也有你自己的指令。noidea 只写入 `<!-- noidea:start -->` 与 `<!-- noidea:end -->` 两个标记之间的内容；重复安装只更新这一段，文件其余内容不动。
 - 卸载（`-u`）会为技能目录型 Agent 删除 `SKILL.md`、`references/` 和技能目录。对 Copilot 和 AGENTS.md 只删除标记之间的内容，文件里没有其他内容时才删除文件。`-u -a` 会从所有 Agent 中移除。
 
 ### 远程安装（通过 curl）
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/idea-forge/main/install.sh | bash
-curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/idea-forge/main/install.sh | bash -s -- -t cursor -g
+curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/noidea/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/noidea/main/install.sh | bash -s -- -t cursor -g
 ```
 
-远程安装会先下载 `SKILL.md` 和全部 `references/` 文件，任一失败就以非零退出码中止。可用 `IDEA_FORGE_REF=<tag 或 commit>` 固定版本（默认 `main`），例如 `curl -fsSL … | IDEA_FORGE_REF=<commit-sha> bash`。
+远程安装会先下载 `SKILL.md` 和全部 `references/` 文件，任一失败就以非零退出码中止。可用 `NOIDEA_REF=<tag 或 commit>` 固定版本（默认 `main`），例如 `curl -fsSL … | NOIDEA_REF=<commit-sha> bash`。
 
 升级已有安装时加上 `-f`。不加的话，安装脚本会在覆盖前询问（从终端读取你的回答），没有终端时则跳过该文件：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/idea-forge/main/install.sh | bash -s -- -f
+curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/noidea/main/install.sh | bash -s -- -f
 ```
 
 ### 卸载
@@ -130,7 +132,7 @@ curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/idea-forge/main/insta
 通过以下方式触发：
 
 ```
-/idea-forge
+/noidea
 ```
 
 或者直接说：
@@ -177,7 +179,7 @@ curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/idea-forge/main/insta
 
 - **渐进式披露**：`SKILL.md` 保持精简；思考透镜、调研、评分和领域种子放在 `references/`，按需加载。
 - **精简的 SKILL.md 与"强势"的描述**：description 就是触发器，因此列出大量中英文说法。
-- **先产出，再提问**：很多头脑风暴类技能先问一堆问题。Idea Forge 反过来，创意之后最多问一个可选问题。
+- **先产出，再提问**：很多头脑风暴类技能先问一堆问题。noidea 反过来，创意之后最多问一个可选问题。
 - **具体性检验**：没有明确用户和触发时刻的创意会被剔除，避免泛泛的"AI 驱动的 X"。
 - **诚实的证据**：`[Sourced: <url>]` 或 `[Inferred]` 标签，不编造链接和数据。
 - **简短的精选轮次**：3 档 9 个创意，两分钟读完；做出反应比描述需求更容易。
@@ -185,7 +187,7 @@ curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/idea-forge/main/insta
 ## 仓库结构
 
 ```
-idea-forge/
+noidea/
 ├── SKILL.md          # 核心技能：流程、输出格式、约束
 ├── references/       # 按需加载
 │   ├── lenses.md     # 创意透镜与具体性检验
@@ -208,7 +210,7 @@ idea-forge/
 
 - 在 `references/domains.md` 中补充领域种子
 - 优化透镜与评分体系
-- 分享基于 Idea Forge 建议构建的真实项目案例
+- 分享基于 noidea 建议构建的真实项目案例
 - 翻译到更多语言
 
 ## 许可证

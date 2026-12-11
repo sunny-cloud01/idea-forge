@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-This is **Idea Forge**, an AI coding agent skill that generates concrete project ideas from zero or vague input.
+This is **noidea**, an AI coding agent skill that generates concrete project ideas from zero or vague input.
 
 ## Project Structure
 
@@ -22,10 +22,10 @@ bash -n install.sh
 
 # Smoke test: ALWAYS in a temp git repo, never inside this repo
 d=$(mktemp -d) && cd "$d" && git init -q
-/path/to/idea-forge/install.sh -t claude -l -f && find .claude -type f
-/path/to/idea-forge/install.sh -t cursor -l -f && grep -c 'references/' .cursor/rules/idea-forge.mdc
-/path/to/idea-forge/install.sh -u -t claude -l
-printf '# mine\n' > AGENTS.md && /path/to/idea-forge/install.sh -t agents -f && /path/to/idea-forge/install.sh -u -t agents && cat AGENTS.md  # only '# mine' left
+/path/to/noidea/install.sh -t claude -l -f && find .claude -type f
+/path/to/noidea/install.sh -t cursor -l -f && grep -c 'references/' .cursor/rules/noidea.mdc
+/path/to/noidea/install.sh -u -t claude -l
+printf '# mine\n' > AGENTS.md && /path/to/noidea/install.sh -t agents -f && /path/to/noidea/install.sh -u -t agents && cat AGENTS.md  # only '# mine' left
 ```
 
 ## Conventions
@@ -38,4 +38,5 @@ printf '# mine\n' > AGENTS.md && /path/to/idea-forge/install.sh -t agents -f && 
 - Progressive disclosure: put long material in `references/`, keep SKILL.md short. Any new reference file must be added to `REF_FILES` in install.sh
 - Bilingual support: Chinese input gets Chinese output, English gets English; update README.md and README_CN.md together
 - install.sh targets bash 3.2+ (macOS default). Prompts read from /dev/tty so `curl | bash` works
-- Shared files (Copilot instructions, AGENTS.md) are only touched between `<!-- idea-forge:start -->` and `<!-- idea-forge:end -->`; never overwrite or delete the user's own content
+- Renamed from idea-forge in v3.0.0: install.sh keeps `LEGACY_NAME` to migrate old `<!-- idea-forge:* -->` markers and remove old `idea-forge` skill files. Keep that path working
+- Shared files (Copilot instructions, AGENTS.md) are only touched between `<!-- noidea:start -->` and `<!-- noidea:end -->`; never overwrite or delete the user's own content
