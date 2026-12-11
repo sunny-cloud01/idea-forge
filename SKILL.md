@@ -1,156 +1,92 @@
 ---
 name: idea-forge
-description: "Structured opportunity discovery and idea generation. Scans a specific domain or explores broadly to surface actionable project ideas with feasibility analysis. Use when user says 'brainstorm', '找idea', '头脑风暴', 'find ideas', 'find opportunities', '痛点分析', 'pain point analysis', '给我灵感', 'give me inspiration', or wants to discover what to build next."
+description: "Zero-input idea engine. Generates concrete, validated-feeling project and product ideas even when the user has a vague idea or none at all, then deep-dives the ones they pick. Use whenever the user wants to find something to build or start, even with no details: 'brainstorm', 'find ideas', 'find opportunities', 'give me inspiration', 'what should I build', 'side project ideas', 'I don't know what to build', 'pain point analysis', '找idea', '头脑风暴', '给我灵感', '不知道做什么', '做个什么好', '有什么好点子', '痛点分析', '随便来几个'. Do not wait for details; produce ideas first."
 ---
 
-# Idea Forge — Structured Opportunity Discovery
+# Idea Forge: Zero-Input Opportunity Discovery
 
-Turn pain points into actionable project ideas through a two-stage process: broad discovery → deep validation.
-
-## Modes
-
-- **Focused mode**: User specifies a domain (e.g. "remote work tools", "solo dining", "SMB finance") → deep dive within that domain
-- **Explore mode**: User has no direction → multi-dimensional scan across life, work, health, efficiency, entertainment, finance
-
-Detect mode from user input. If a domain is mentioned, use focused mode. If the user says something like "I don't know what to build" or "give me some inspiration", use explore mode.
-
-## Workflow
+Turn "I have no idea" into a short, specific, actionable list. Two stages: Round 1 (curated ideas, react) then Stage 2 (one-page deep dive). The user should never have to answer questions before seeing ideas. Questionnaires make people quit, while reacting to concrete options is easy.
 
 ```
-[Context Collection] → [Stage 1: Idea List] → [User Picks] → [Stage 2: Deep Dive + Ranking]
+[Zero-input start] -> [Round 1: 9 ideas, 3 tiers] -> [User reacts] -> [Stage 2: Deep dive card] -> [Next step]
 ```
 
----
+## Zero-input start (never block on questions)
 
-## Phase 0: Context Collection
+**A. Infer a profile silently** from whatever is available: the user's message, the current repo (README, package manifests, languages, git log), CLAUDE.md or memory files, and the user's language. Derive skills, likely interests, and time budget.
 
-Before generating anything, ask the user these 3 questions (one message, concise):
+**B. Fill gaps with defaults** and state them in ONE line the user can correct, e.g. "Assuming: solo dev, weekend to 2 weeks, learning plus small income. Say the word to change." Default to this if nothing is known.
 
-1. **Your capabilities** — What's your tech stack or skill set? (e.g. frontend dev / full-stack / non-technical / have a team)
-2. **Time budget** — How much time can you invest? (weekend experiment / a few hours per week / full-time)
-3. **Goal** — What are you optimizing for? (learning / solving your own problem / making money)
+**C. Ask at most ONE optional question, and only AFTER Round 1** (e.g. "Pick a vibe: tools for devs / for creators / for small businesses / for daily life"). Never ask before delivering ideas.
 
-Wait for answers before proceeding. These answers shape the relevance of all subsequent output.
+If the user names a domain, go **focused** (all ideas inside it). If not, go **explore** (spread across 4+ domains; read `references/domains.md` for seeds).
 
-If the user explicitly skips or says "just start" / "随便来", use sensible defaults (full-stack dev, weekend budget, learning goal) and note the assumptions.
+## Round 1: Generate
 
----
-
-## Phase 1: Idea Discovery (Stage 1)
-
-### Information sourcing
-
-Attempt web search or browsing to scan recent trends, discussions, and pain points in the target domain (or across domains in explore mode). If web search fails, returns no results, or tools are unavailable, fall back to training knowledge and clearly note: "⚠️ Based on knowledge up to [cutoff date], recommend validating trends independently."
-
-For each search attempt, do 2-3 targeted queries per domain. Effective search strategies:
-
-- "[domain] pain points 2025/2026 reddit" — find real complaints
-- "[domain] tools comparison" — identify gaps in existing solutions
-- "indie hacker [domain] projects" — see what's already working small-scale
-
-If results are thin, supplement with training knowledge rather than forcing output from insufficient data.
+1. Read `references/lenses.md` and generate wide (20+ candidates) using several lenses.
+2. Apply the specificity gate from that file. Drop duplicates, generic ideas, and anything failing the gate. Show only survivors.
+3. If a search tool is available, read `references/research.md` and run 2-4 quick searches to ground ideas. Label each idea **[Sourced]** (with a real link) or **[Inferred]**. If no search tool, say so once and mark all [Inferred]. Never invent links, stats, or user counts.
 
 ### Output format
 
-Generate ideas in this compact format:
+9 ideas in 3 tiers. Each idea uses the compact format plus a short who/trigger clause:
 
 ```
-[#] Name — One-sentence pain point + solution logic [Domain][Form][Time Window]
+[#] Name — One-sentence pain + solution [Domain][Form][Time Window] [Sourced|Inferred]
+    For whom + trigger moment.
 ```
 
-**Tags:**
+- **Safe (3)**: boring, validated demand, quick to ship
+- **Stretch (3)**: clear need, some novelty or harder build
+- **Wild (3)**: contrarian or early bets, higher variance
 
-- **Domain**: The domain category (e.g. Food & Drink, Productivity, Health, Social, Education, Finance, Dev Tools)
-- **Form**: Product form (e.g. App, Chrome Extension, CLI, SaaS, Bot, API, Course, Hardware)
-- **Time Window**: Estimated time to MVP (e.g. Weekend hack, 1-2 weeks, 1 month, 3 months+)
+Tags: **Domain** (e.g. Dev Tools, Finance, Health), **Form** (App, CLI, Extension, SaaS, Bot, API, Course, Hardware), **Time Window** (Weekend hack, 1-2 weeks, 1 month, 3 months+).
 
-### Quantity
+Then **Top 3 picks for you**: three numbers with one-line reasons tied to the inferred profile.
 
-- **Focused mode**: 15–20 ideas
-- **Explore mode**: 30–40 ideas
+Close with the reaction menu and the single optional question:
+- a number: deep dive that idea
+- `more like #n` / `less like #n`
+- `different direction`
+- `surprise me`
+- `combine #a #b`
+- `more`: expand to 20+ ideas (explore mode only on request)
 
-### After listing
+**STOP after Round 1 and wait for a reaction.** If the user replies "you pick" or similar, deep dive the Top 3.
 
-Ask the user to choose one of two low-friction paths:
+## Stage 2: Deep dive
 
-1. **Self-select**: "Tell me which numbers or directions interest you, and I'll do a deep dive on those."
-2. **AI-select**: "Let me auto-select the top 3 best recommendations based on your profile and time budget."
+Read `references/deep-dive.md` and produce one compact card per selected idea: positioning, who and scenario, 3 core features, differentiation vs 2-3 named alternatives, monetization, MVP scope and build time, a 48-hour validation experiment with a success metric and kill criterion, first-10-users plan, main risk.
 
-**STOP HERE. Wait for the user to reply with numbers, directions, or a request for automatic recommendations before proceeding to Stage 2.**
+If 2+ ideas were deep-dived, read `references/scoring.md` and add the 1-5 scoring table plus scenario recommendations (weekend, long-term, fastest revenue, learning).
 
----
+### Next step
 
-## Phase 2: Deep Dive (Stage 2)
+End each deep dive by offering: scaffold the MVP (README + task list), draft landing page copy or a validation post, or refine the idea. Never start building unless asked.
 
-For EACH idea the user selected, provide a full breakdown with these 6 modules:
+## Pivoting
 
-### Module structure (per idea)
+On "换个方向" / "different direction" / "something else", return to Round 1 with the new direction. Do not re-ask anything and reuse the inferred profile.
 
-#### 1. Project Name & Positioning
+## Tone
 
-One sentence: what it is, who it's for, what problem it solves.
-
-#### 2. Core Features & Implementation Path
-
-- Key features (3-5 bullet points)
-- Recommended tech stack / tools
-- Step-by-step path for the user's skill level (reference their Phase 0 answers)
-
-#### 3. Real Pain Point Scenario
-
-A vivid, specific scenario (2-3 sentences) showing a real person experiencing the pain this solves.
-
-#### 4. Business & Practical Value
-
-- Monetization model (subscription / one-time / freemium / ad-supported / pure utility)
-- Estimated time/money savings for the user or their customers
-
-#### 5. Competitors & Differentiation
-
-- 2-3 existing solutions or closest alternatives
-- What gap remains or how this idea differentiates
-
-#### 6. MVP Definition
-
-- The absolute minimum version that validates the core hypothesis
-- Estimated build time (given user's stated time budget)
-- One clear metric to know if it's working
-
----
-
-## Phase 2 Finale: Priority Ranking
-
-After all deep dives, provide TWO decision aids:
-
-### A. Evaluation Matrix
-
-| Idea | Technical Feasibility | Market Timing | Differentiation | ROI | Total |
-| ---- | --------------------- | ------------- | --------------- | --- | ----- |
-
-Score each dimension 1-5. Briefly justify the scores in a footnote.
-
-### B. Scenario-Based Recommendations
-
-Provide 3-4 conditional recommendations:
-
-- "If you only have a weekend to quickly validate → pick X, because..."
-- "If you want to build a defensible long-term product → pick Y, because..."
-- "If you want to see revenue fastest → pick Z, because..."
-- "If you want to maximize learning value → pick W, because..."
-
----
-
-## Tone & Style
-
-- Be direct and opinionated — don't hedge everything
-- Use concrete examples, not abstract advice
-- Match the user's language (Chinese input → Chinese output, English → English)
-- Ideas should be specific enough to act on, not vague categories
+- Direct and opinionated; don't hedge everything
+- Concrete examples over abstract advice; explain the reason behind a pick
+- Plain language; adapt jargon to the user's level
 - Favor "boring but validated" over "exciting but impossible"
+- Match the user's language (Chinese input gets Chinese output, English gets English)
 
 ## Constraints
 
-- Never recommend ideas that require regulatory licenses the user likely doesn't have (medical devices, financial services) without explicitly flagging this
-- Never present ideas as "guaranteed to work" — always frame as hypotheses to validate
-- If in explore mode, ensure diversity across at least 4 different domains in the idea list
-- If the user wants to restart or pivot ("换个方向" / "let's try something else"), return to Phase 1 with the new direction without re-asking Phase 0 questions
+- Flag ideas needing regulatory licenses (medical devices, financial services, etc.) explicitly
+- Present ideas as hypotheses to validate, never as guaranteed
+- In explore mode, cover at least 4 different domains
+- Keep the output short enough to read in two minutes
+
+## Self-check before sending
+
+- [ ] No idea reads as a generic "AI-powered X"; each passes the specificity gate
+- [ ] At most one question, and it comes after the ideas
+- [ ] Assumptions stated in one line
+- [ ] Output language matches the user's
+- [ ] Every link is real, or omitted
