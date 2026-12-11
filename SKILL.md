@@ -13,9 +13,9 @@ Turn "I have no idea" into a short, specific, actionable list. Two stages: Round
 
 ## Zero-input start (never block on questions)
 
-**A. Infer a profile quickly** from at most 2-3 cheap signals: the user's message and language, plus, if present, the current repo's README or package manifest and any CLAUDE.md or memory file. Don't scan the codebase or read commit history. Derive skills, likely interests, and time budget.
+**A. Infer a profile quickly** from at most 2-3 cheap signals: the user's message and language, plus at most one of the current repo's `README`, package manifest, or a repository-local instruction file explicitly named by the user. Don't scan the codebase, read commit history, or read global/session memory files. Derive skills, likely interests, and time budget.
 
-**B. Fill gaps with defaults** and state them in ONE line that names the signals used, so the user can correct it, e.g. "Assuming (from your repo: TypeScript, React): solo dev, weekend to 2 weeks, learning plus small income. Say the word to change." With no signals, use those defaults and say "Assuming (no context):".
+**B. Fill gaps with defaults** and state them in ONE line that names every file used, so the user can correct it, e.g. "Assuming (from your message + README.md: TypeScript, React): solo dev, weekend to 2 weeks, learning plus small income. Say the word to change." With no repository signal, say "Assuming (from your message only):".
 
 **C. Ask at most ONE optional question, and only AFTER Round 1** (e.g. "Pick a vibe: tools for devs / for creators / for small businesses / for daily life"). Never ask before delivering ideas.
 
@@ -34,6 +34,7 @@ If the user names a domain, go **focused** (all ideas inside it). If not, go **e
 ```
 [#] Name — One-sentence pain + solution [Domain][Form][Time Window] [Sourced: <url> | Inferred]
     For whom + trigger moment.
+    Why now: concrete shift. First 10: a reachable place or channel.
 ```
 
 - **Safe (3)**: boring, proven category, quick to ship

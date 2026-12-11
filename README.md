@@ -56,7 +56,7 @@ Installing for a different agent? See [Installation](#installation).
  └──────────────┘    └────────────────────┘    └────────────┘    └─────────────────┘
 ```
 
-1. **Zero-input start.** noidea builds a quick profile from at most 2-3 cheap signals and tells you what it assumed, for example: *"Assuming (from your repo: TypeScript, GitHub Actions): solo dev, weekend to 2 weeks, learning plus small income."* Correct it in one sentence, or ignore it.
+1. **Zero-input start.** noidea builds a quick profile from at most 2-3 cheap signals and tells you what it assumed, for example: *"Assuming (from your message + README.md: TypeScript, GitHub Actions): solo dev, weekend to 2 weeks, learning plus small income."* Correct it in one sentence, or ignore it.
 2. **Round 1.** It generates 20+ candidates through several idea lenses (pain mining, why-now shifts, unbundling, manual-to-automated, boring vertical niches and more), filters them through the specificity check, and shows the best 9 in three tiers:
 
    | Tier | What you get |
@@ -81,23 +81,26 @@ Installing for a different agent? See [Installation](#installation).
 **Round 1** (excerpt):
 
 ```
-Assuming (from your repo: TypeScript, GitHub Actions): solo dev, weekend to 2 weeks,
+Assuming (from your message + README.md: TypeScript, GitHub Actions): solo dev, weekend to 2 weeks,
 learning plus small income. Say the word to change.
 
 SAFE
 [1] InvoiceNag — Freelancers chase late invoices by hand; a CLI drafts and schedules
     polite reminders from a CSV [Finance][CLI][Weekend hack] [Inferred]
     For freelance designers, the day an invoice turns 7 days overdue.
+    Why now: freelancers increasingly run invoices outside full accounting suites. First 10: two freelance communities.
 
 STRETCH
 [4] PRReadme — Reviewers skim huge PRs; a GitHub Action posts a "what changed and why"
     summary comment [Dev Tools][Extension][1-2 weeks] [Sourced: <HN thread URL>]
     For small teams, when a PR passes 400 changed lines.
+    Why now: PR size is rising with AI-assisted coding. First 10: GitHub Action users in TypeScript teams.
 
 WILD
 [7] ShelfLife — Households throw away food because expiry dates live on packages;
     a receipt-photo bot tracks them [Daily Life][Bot][1 month] [Inferred]
     For solo renters, right after a grocery run.
+    Why now: receipt OCR is reliable on commodity phones. First 10: local renter and zero-waste groups.
 
 Top 3 for you: #1 (ships this weekend), #4 (matches your repo), #7 (best story)
 
@@ -148,8 +151,8 @@ The full card also covers differentiation against named alternatives, monetizati
 | **OpenCode** | `opencode` | `.opencode/skills/noidea/SKILL.md` + `references/` |
 | **Reasonix** | `reasonix` | `.reasonix/skills/noidea.md` |
 | **Aider** | `aider` | `.aider.conf.md` |
-| **OpenAI Codex** | `codex` | `.codex/rules/noidea.md` |
-| **Gemini CLI** | `gemini` | `.gemini/rules/noidea.md` |
+| **OpenAI Codex** | `codex` | `AGENTS.md` (`~/.codex/AGENTS.md` with `-g`) |
+| **Gemini CLI** | `gemini` | `GEMINI.md` (`~/.gemini/GEMINI.md` with `-g`) |
 | **Roo Code** | `roo` | `.roo/rules/noidea.md` |
 | **AGENTS.md** | `agents` | `AGENTS.md` (marked section) |
 
@@ -182,7 +185,7 @@ git clone https://github.com/sunny-cloud01/noidea.git && cd noidea
 | Option | Description |
 | --- | --- |
 | `-t, --target <name>` | Agent to install to (default: `claude`) |
-| `-l, --local` / `-g, --global` | Project directory or home directory. Default: project if inside a git repo, otherwise global |
+| `-l, --local` / `-g, --global` | Current directory or home directory. Default: the Git project root if inside a repo, otherwise global |
 | `-a, --all` | All 13 agents. Outside a git repo it needs `-l` or `-g` |
 | `-f, --force` | Overwrite or update without asking |
 | `-u, --uninstall` | Remove (combine with `-t` or `-a`) |
@@ -204,7 +207,7 @@ curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/noidea/main/install.s
 
 - **Skill-folder agents** (Claude Code, Hermes, OpenCode) get `SKILL.md` plus `references/`, which the agent reads only when needed.
 - **Single-file agents** get one file with the references inlined under their own headings.
-- **Shared files** (`copilot-instructions.md`, `AGENTS.md`) often hold your own instructions. noidea writes only between `<!-- noidea:start -->` and `<!-- noidea:end -->`. Reinstalling updates that section; uninstalling removes only that section and deletes the file only if nothing else is left.
+- **Shared files** (`copilot-instructions.md`, `AGENTS.md`, `GEMINI.md`) often hold your own instructions. noidea writes only between `<!-- noidea:start -->` and `<!-- noidea:end -->`. Reinstalling updates that section; uninstalling removes only that section and deletes the file only if nothing else is left.
 - **Remote installs are all-or-nothing.** `SKILL.md` and every reference file are downloaded first. If any download fails, nothing is installed and the script exits non-zero.
 
 </details>
@@ -231,7 +234,7 @@ Inspired by open-source skills such as Anthropic's [skill-creator](https://githu
 No. With a search tool, ideas can be `[Sourced]` from real discussions. Without one, noidea says so once and labels everything `[Inferred]`.
 
 **Does it read my code?**
-Only lightly: your message, plus a README, package manifest or memory file if present. It doesn't scan the codebase or read commit history, and the "Assuming" line tells you what it used.
+Only lightly: your message and language, plus at most one repository file: a README, package manifest, or an instruction file you explicitly name. It does not scan the codebase, read commit history, or read global/session memory. The "Assuming" line names every file it used.
 
 **Which language does it answer in?**
 Yours. Chinese in, Chinese out; English in, English out.

@@ -61,8 +61,8 @@ AGENTS=(
   "reasonix|Reasonix|${HOME}/.reasonix/skills/${SKILL_NAME}.md|.reasonix/skills/${SKILL_NAME}.md|plain"
   "agents|AGENTS.md (generic)|${HOME}/AGENTS.md|AGENTS.md|agents"
   "aider|Aider AI|${HOME}/.aider.conf.md|.aider.conf.md|plain"
-  "codex|OpenAI Codex|${HOME}/.codex/rules/${SKILL_NAME}.md|.codex/rules/${SKILL_NAME}.md|plain"
-  "gemini|Gemini CLI|${HOME}/.gemini/rules/${SKILL_NAME}.md|.gemini/rules/${SKILL_NAME}.md|plain"
+  "codex|OpenAI Codex|${HOME}/.codex/AGENTS.md|AGENTS.md|agents"
+  "gemini|Gemini CLI|${HOME}/.gemini/GEMINI.md|GEMINI.md|gemini"
   "roo|Roo Code|${HOME}/.roo/rules/${SKILL_NAME}.md|.roo/rules/${SKILL_NAME}.md|plain"
 )
 
@@ -265,7 +265,7 @@ COPILOTOUT
 
 # ── Shared-file helpers (copilot, agents) ───────────────
 is_shared_format() {
-  [ "$1" = "copilot" ] || [ "$1" = "agents" ]
+  [ "$1" = "copilot" ] || [ "$1" = "agents" ] || [ "$1" = "gemini" ]
 }
 
 has_block() {
@@ -412,7 +412,8 @@ determine_path() {
   elif [ "$LOCAL" = true ]; then
     echo "$local_path"
   elif in_git_repo; then
-    echo "$local_path"
+    # Default project installs live at the Git root, even if invoked from src/.
+    echo "$(git rev-parse --show-toplevel)/${local_path}"
   else
     echo "$global_path"
   fi
@@ -548,6 +549,12 @@ main() {
     if [ "$ALL" = true ]; then
       for agent_def in "${AGENTS[@]}"; do
         IFS='|' read -r key name global_path local_path format <<< "$agent_def"
+        # Local Codex uses the same project-root AGENTS.md as the generic target.
+        # The generic target already removes that managed block; keep -u -a quiet.
+        if [ "$key" = "codex" ] && [ "$GLOBAL" != true ]; then
+          echo -e "  ${BLUE}${name}:${NC} shares the project AGENTS.md block; handled by generic AGENTS.md"
+          continue
+        fi
         echo -e "  ${BLUE}${name}:${NC}"
         uninstall_skill "$global_path" "$local_path" "$format"
       done
@@ -578,6 +585,12 @@ main() {
     echo ""
     for agent_def in "${AGENTS[@]}"; do
       IFS='|' read -r key name global_path local_path format <<< "$agent_def"
+      # Local Codex reads project-root AGENTS.md, which the generic target manages.
+      if [ "$key" = "codex" ] && [ "$GLOBAL" != true ]; then
+        echo -e "  ${BLUE}${name}:${NC} shares the project AGENTS.md block; handled by generic AGENTS.md"
+        echo ""
+        continue
+      fi
       echo -e "  ${BLUE}${name}:${NC}"
       install_skill "$key" "$name" "$global_path" "$local_path" "$format"
       echo ""
