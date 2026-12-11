@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- `codex` now uses the documented `AGENTS.md` hierarchy (`~/.codex/AGENTS.md` for global installs); `gemini` now uses `GEMINI.md` / `~/.gemini/GEMINI.md`. Both preserve user content through the managed noidea marker block
+- Default project installs and uninstalls now resolve from the Git project root even when run from a nested directory. `-l` still explicitly uses the current directory
+- Round 1 now visibly includes a concise why-now reason and first-10-user channel for every idea
+- Passive profile inference no longer reads arbitrary memory files. It uses the message and language plus at most one README, package manifest, or user-named repository instruction file, and names every file used
+
+### Docs
+
+- Rewrote README.md and README_CN.md: problem statement, quick start, how it works, Round 1 and deep-dive examples, commands, full install options, FAQ
+
 ## [3.0.0] - 2026-12-11
 
 ### Changed (breaking)
