@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Idea Forge: One-click installer for AI coding agents
+# noidea: One-click installer for AI coding agents
 # Usage: curl -fsSL <raw-url> | bash
 #        curl -fsSL <raw-url> | bash -s -- --target claude
 
-VERSION="2.0.1"
-SKILL_NAME="idea-forge"
+VERSION="3.0.0"
+SKILL_NAME="noidea"
+LEGACY_NAME="idea-forge"   # name before v3.0.0; old installs are migrated or removed
 # When piped (curl | bash) BASH_SOURCE is unset, and with process substitution it
 # points at /dev/fd/N. Both cases are remote installs: never use the cwd as a source.
 SCRIPT_DIR=""
@@ -20,9 +21,11 @@ trap '[ -n "$WORK_DIR" ] && rm -rf "$WORK_DIR"; true' EXIT
 REF_FILES=(lenses.md research.md deep-dive.md scoring.md domains.md)
 
 # Shared files (Copilot instructions, AGENTS.md) may hold the user's own content.
-# Idea Forge only ever touches the block between these markers.
-MARK_START="<!-- idea-forge:start -->"
-MARK_END="<!-- idea-forge:end -->"
+# noidea only ever touches the block between these markers.
+MARK_START="<!-- noidea:start -->"
+MARK_END="<!-- noidea:end -->"
+OLD_MARK_START="<!-- ${LEGACY_NAME}:start -->"
+OLD_MARK_END="<!-- ${LEGACY_NAME}:end -->"
 
 # ── Colors ──────────────────────────────────────────────
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'
@@ -33,12 +36,11 @@ show_banner() {
   echo ""
   echo -e "${CYAN}"
   cat << 'BANNER'
-  ___     _              _____
- |_ _| __| | ___  __ _  |  ___|__  _ __ __ _  ___
-  | | / _` |/ _ \/ _` | | |_ / _ \| '__/ _` |/ _ \
-  | || (_| |  __/ (_| | |  _| (_) | | | (_| |  __/
- |___|\__,_|\___|\__,_| |_|  \___/|_|  \__, |\___|
-                                        |___/
+                  _     _
+  _ __    ___   (_)  __| |  ___   __ _
+ | '_ \  / _ \  | | / _` | / _ \ / _` |
+ | | | || (_) | | || (_| ||  __/| (_| |
+ |_| |_| \___/  |_| \__,_| \___| \__,_|
 BANNER
   echo -e "${NC}"
   echo -e "  ${BOLD}v${VERSION}${NC} Zero-input idea engine: concrete ideas first, questions later"
@@ -67,7 +69,7 @@ AGENTS=(
 # ── Help ───────────────────────────────────────────────
 show_help() {
   echo ""
-  echo -e "${BOLD}Idea Forge v${VERSION} — Installer${NC}"
+  echo -e "${BOLD}noidea v${VERSION} — Installer${NC}"
   echo "─────────────────────────────────────────────"
   echo ""
   echo -e "${BOLD}Usage:${NC}"
@@ -87,7 +89,7 @@ show_help() {
   echo -e "  ${CYAN}-h, --help${NC}            Show this help"
   echo ""
   echo -e "${BOLD}Environment:${NC}"
-  echo "  IDEA_FORGE_REF=<tag-or-commit>   Download a specific version for remote installs (default: main)"
+  echo "  NOIDEA_REF=<tag-or-commit>   Download a specific version for remote installs (default: main)"
   echo ""
   echo -e "${BOLD}Examples:${NC}"
   echo "  ./install.sh                       # Install to Claude Code (local project)"
@@ -144,13 +146,13 @@ ask() {
 }
 
 # ── Remote source ───────────────────────────────────────
-# IDEA_FORGE_REF pins the download to a tag or commit (default: main).
-REMOTE_REF="${IDEA_FORGE_REF:-main}"
+# NOIDEA_REF pins the download to a tag or commit (default: main).
+REMOTE_REF="${NOIDEA_REF:-${IDEA_FORGE_REF:-main}}"   # IDEA_FORGE_REF: pre-3.0 name, still honored
 if ! [[ "$REMOTE_REF" =~ ^[A-Za-z0-9._/-]+$ ]] || [[ "$REMOTE_REF" == *..* ]]; then
-  echo "Error: IDEA_FORGE_REF must be a tag, branch or commit (letters, digits, . _ / -, no '..')." >&2
+  echo "Error: NOIDEA_REF must be a tag, branch or commit (letters, digits, . _ / -, no '..')." >&2
   exit 1
 fi
-REMOTE_BASE="https://raw.githubusercontent.com/sunny-cloud01/idea-forge/${REMOTE_REF}"
+REMOTE_BASE="https://raw.githubusercontent.com/sunny-cloud01/noidea/${REMOTE_REF}"
 
 fetch_file() {
   local url="$1" out="$2"
@@ -240,7 +242,7 @@ format_content() {
       # Cursor .mdc format with its own YAML frontmatter
       cat <<MDCOUT
 ---
-description: "Zero-input idea engine. Generates concrete project and product ideas when you have a vague idea or none at all, then deep-dives the ones you pick. Use for: brainstorm project ideas, find ideas, what should I build, 找idea, 头脑风暴, 给我灵感, 不知道做什么."
+description: "Zero-input idea engine. Generates concrete project and product ideas when you have a vague idea or none at all, then deep-dives the ones you pick. Use for: brainstorm project ideas, find ideas, what should I build, no idea what to build, 找idea, 头脑风暴, 给我灵感, 不知道做什么."
 globs: []
 alwaysApply: false
 ---
@@ -249,7 +251,7 @@ MDCOUT
       ;;
     copilot)
       cat <<COPILOTOUT
-<!-- Idea Forge: zero-input idea engine. Produces concrete ideas first, then deep dives. -->
+<!-- noidea: zero-input idea engine. Produces concrete ideas first, then deep dives. -->
 <!-- Trigger: "brainstorm project ideas", "what should I build", "find ideas", "找idea", "头脑风暴", "给我灵感", "不知道做什么" -->
 
 $(full_body)
@@ -270,9 +272,24 @@ has_block() {
   grep -qxF "$MARK_START" "$1" && grep -qxF "$MARK_END" "$1"
 }
 
-# An unmarked copy written by v1.0.0 or v2.0.0 of this installer.
+# An unmarked copy written by v1.0.0 or v2.0.0 (when the project was "Idea Forge").
 has_legacy_copy() {
   grep -qE '^# Idea Forge( |$|:)|^<!-- Idea Forge:' "$1"
+}
+
+# v2.0.1 (as "idea-forge") wrote <!-- idea-forge:start/end --> markers.
+# Rename just those two marker lines so the block is managed under the new name.
+migrate_markers() {
+  local file="$1" tmp
+  grep -qxF "$OLD_MARK_START" "$file" && grep -qxF "$OLD_MARK_END" "$file" || return 0
+  tmp="$(mktemp)"
+  awk -v os="$OLD_MARK_START" -v oe="$OLD_MARK_END" -v ns="$MARK_START" -v ne="$MARK_END" '
+    $0 == os { print ns; next }
+    $0 == oe { print ne; next }
+    { print }
+  ' "$file" > "$tmp"
+  cat "$tmp" > "$file"
+  rm -f "$tmp"
 }
 
 write_block() {
@@ -314,24 +331,25 @@ install_shared() {
   local target_path="$1" format="$2" scope_label="$3" new
   new="$(mktemp)"
   write_block "$format" > "$new"
+  if [ -f "$target_path" ]; then migrate_markers "$target_path"; fi
 
   if [ ! -f "$target_path" ]; then
     cat "$new" > "$target_path"
     echo -e "  ${GREEN}✓${NC} Installed → ${target_path} (${scope_label})"
   elif has_block "$target_path"; then
-    if [ "$FORCE" = true ] || ask "Update the Idea Forge section in ${target_path}? [Y/n]" y; then
+    if [ "$FORCE" = true ] || ask "Update the noidea section in ${target_path}? [Y/n]" y; then
       replace_block "$target_path" "$new"
-      echo -e "  ${GREEN}✓${NC} Updated Idea Forge section in ${target_path} (${scope_label})"
+      echo -e "  ${GREEN}✓${NC} Updated noidea section in ${target_path} (${scope_label})"
     else
       echo -e "  ${RED}✗${NC} Skipped"
     fi
   elif has_legacy_copy "$target_path"; then
     echo -e "  ${YELLOW}⚠${NC} ${target_path} has an older, unmarked Idea Forge copy. Left untouched."
-    echo "    Delete the old Idea Forge text from that file, then re-run to install the marked version."
+    echo "    Delete the old Idea Forge text from that file, then re-run to install noidea."
   else
-    if [ "$FORCE" = true ] || ask "Add an Idea Forge section to existing ${target_path}? [Y/n]" y; then
+    if [ "$FORCE" = true ] || ask "Add a noidea section to existing ${target_path}? [Y/n]" y; then
       { echo ""; cat "$new"; } >> "$target_path"
-      echo -e "  ${GREEN}✓${NC} Added Idea Forge section to ${target_path} (your content kept) (${scope_label})"
+      echo -e "  ${GREEN}✓${NC} Added noidea section to ${target_path} (your content kept) (${scope_label})"
     else
       echo -e "  ${RED}✗${NC} Skipped"
     fi
@@ -346,6 +364,38 @@ copy_references() {
   for f in "${REF_FILES[@]}"; do
     cp "${REFS_SRC}/${f}" "${dir}/references/${f}"
   done
+}
+
+# ── Old "idea-forge" install location for a noidea path ─
+# .../noidea.md -> .../idea-forge.md ; .../noidea/SKILL.md -> .../idea-forge/SKILL.md
+# Only the last path component(s) are rewritten, so a home dir named "noidea" is safe.
+legacy_path() {
+  local p="$1" dir base
+  dir="$(dirname "$p")"; base="$(basename "$p")"
+  if [[ "$base" == "${SKILL_NAME}."* ]]; then
+    echo "${dir}/${LEGACY_NAME}.${base#"${SKILL_NAME}".}"
+  elif [ "$(basename "$dir")" = "$SKILL_NAME" ]; then
+    echo "$(dirname "$dir")/${LEGACY_NAME}/${base}"
+  fi
+}
+
+# Delete one installed skill file plus its references/ and empty folder.
+remove_skill_file() {
+  local target_path="$1" format="$2" dir f
+  rm -f "$target_path"
+  echo -e "  ${GREEN}✓${NC} Removed ${target_path}"
+  dir="$(dirname "$target_path")"
+  if [ "$format" = "claude-skill" ] && [ -d "${dir}/references" ]; then
+    for f in "${REF_FILES[@]}"; do
+      rm -f "${dir}/references/${f}"
+    done
+    if rmdir "${dir}/references" 2>/dev/null; then
+      echo -e "  ${GREEN}✓${NC} Removed ${dir}/references"
+    else
+      echo -e "  ${YELLOW}⚠${NC} Kept ${dir}/references (it contains files noidea did not install)"
+    fi
+  fi
+  rmdir "$dir" 2>/dev/null || true
 }
 
 # ── Determine target path ───────────────────────────────
@@ -371,7 +421,7 @@ determine_path() {
 # ── Install ─────────────────────────────────────────────
 install_skill() {
   local key="$1" name="$2" global_path="$3" local_path="$4" format="$5"
-  local target_path scope_label dir
+  local target_path scope_label dir old
 
   target_path="$(determine_path "$global_path" "$local_path")"
   if [ "$target_path" = "$global_path" ]; then
@@ -402,51 +452,57 @@ install_skill() {
   else
     echo -e "  ${GREEN}✓${NC} Installed → ${target_path} (${scope_label})"
   fi
+
+  # The project was renamed from idea-forge; an old copy would trigger twice.
+  old="$(legacy_path "$target_path")"
+  if [ -n "$old" ] && [ -f "$old" ]; then
+    if [ "$FORCE" = true ] || ask "Found the old idea-forge install at ${old}. Remove it? [Y/n]" y; then
+      remove_skill_file "$old" "$format"
+    else
+      echo -e "  ${YELLOW}⚠${NC} Kept ${old}; your agent may load both until you remove it."
+    fi
+  fi
 }
 
 # ── Uninstall ───────────────────────────────────────────
 uninstall_skill() {
   local global_path="$1" local_path="$2" format="$3"
-  local target_path dir f
+  local target_path old
 
   target_path="$(determine_path "$global_path" "$local_path")"
-  if [ ! -f "$target_path" ]; then
-    echo -e "  ${YELLOW}⚠${NC} Nothing to remove (${target_path} not found)"
-    return 0
-  fi
 
   if is_shared_format "$format"; then
+    if [ ! -f "$target_path" ]; then
+      echo -e "  ${YELLOW}⚠${NC} Nothing to remove (${target_path} not found)"
+      return 0
+    fi
+    migrate_markers "$target_path"
     if has_block "$target_path"; then
       remove_block "$target_path"
       if ! grep -q '[^[:space:]]' "$target_path"; then
         rm -f "$target_path"
         rmdir "$(dirname "$target_path")" 2>/dev/null || true
-        echo -e "  ${GREEN}✓${NC} Removed ${target_path} (it only held Idea Forge)"
+        echo -e "  ${GREEN}✓${NC} Removed ${target_path} (it only held noidea)"
       else
-        echo -e "  ${GREEN}✓${NC} Removed the Idea Forge section from ${target_path} (your content kept)"
+        echo -e "  ${GREEN}✓${NC} Removed the noidea section from ${target_path} (your content kept)"
       fi
     elif has_legacy_copy "$target_path"; then
       echo -e "  ${YELLOW}⚠${NC} ${target_path} has an older, unmarked Idea Forge copy. Left untouched; remove that text by hand."
     else
-      echo -e "  ${YELLOW}⚠${NC} Nothing to remove (no Idea Forge section in ${target_path})"
+      echo -e "  ${YELLOW}⚠${NC} Nothing to remove (no noidea section in ${target_path})"
     fi
     return 0
   fi
 
-  rm -f "$target_path"
-  echo -e "  ${GREEN}✓${NC} Removed ${target_path}"
-  dir="$(dirname "$target_path")"
-  if [ "$format" = "claude-skill" ] && [ -d "${dir}/references" ]; then
-    for f in "${REF_FILES[@]}"; do
-      rm -f "${dir}/references/${f}"
-    done
-    if rmdir "${dir}/references" 2>/dev/null; then
-      echo -e "  ${GREEN}✓${NC} Removed ${dir}/references"
-    else
-      echo -e "  ${YELLOW}⚠${NC} Kept ${dir}/references (it contains files Idea Forge did not install)"
-    fi
+  # Remove the current install and any copy left under the old idea-forge name.
+  old="$(legacy_path "$target_path")"
+  if [ ! -f "$target_path" ] && { [ -z "$old" ] || [ ! -f "$old" ]; }; then
+    echo -e "  ${YELLOW}⚠${NC} Nothing to remove (${target_path} not found)"
+    return 0
   fi
-  rmdir "$dir" 2>/dev/null || true
+  if [ -f "$target_path" ]; then remove_skill_file "$target_path" "$format"; fi
+  if [ -n "$old" ] && [ -f "$old" ]; then remove_skill_file "$old" "$format"; fi
+  return 0
 }
 
 # ── Main ────────────────────────────────────────────────
@@ -473,7 +529,7 @@ main() {
       -u|--uninstall) UNINSTALL=true; shift ;;
       -h|--help) show_help; exit 0 ;;
       --list) list_agents; exit 0 ;;
-      --version) echo "idea-forge v${VERSION}"; exit 0 ;;
+      --version) echo "noidea v${VERSION}"; exit 0 ;;
       *) echo -e "${RED}Unknown option: $1${NC}"; show_help; exit 1 ;;
     esac
   done
@@ -513,7 +569,7 @@ main() {
   # Validate sources (local checkout or full remote download) before installing
   if ! ensure_skill_src; then
     echo -e "${RED}Install aborted: no complete copy of SKILL.md and references/ available.${NC}"
-    echo "Run this script from a full idea-forge checkout, or check your network and IDEA_FORGE_REF."
+    echo "Run this script from a full noidea checkout, or check your network and NOIDEA_REF."
     exit 1
   fi
 
@@ -555,7 +611,7 @@ main() {
   echo ""
   echo -e "${GREEN}${BOLD}Done!${NC}"
   echo ""
-  echo -e "Try it: ${CYAN}/idea-forge${NC}, or just say ${CYAN}\"what should I build?\"${NC} / ${CYAN}\"给我灵感\"${NC} (no details needed)"
+  echo -e "Try it: ${CYAN}/noidea${NC}, or just say ${CYAN}\"what should I build?\"${NC} / ${CYAN}\"给我灵感\"${NC} (no details needed)"
   echo ""
 }
 

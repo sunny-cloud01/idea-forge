@@ -1,9 +1,9 @@
 ---
-name: idea-forge
-description: "Zero-input idea engine. Generates specific, testable project and product ideas even when the user has a vague idea or none at all, then deep-dives the ones they pick. Use whenever the user wants to find something to build or start, even with no details: 'brainstorm project ideas', 'find ideas', 'find opportunities', 'give me inspiration', 'what should I build', 'side project ideas', 'I don't know what to build', 'pain point analysis', '找idea', '头脑风暴项目', '给我灵感', '不知道做什么', '做个什么好', '有什么好点子', '痛点分析', '随便来几个'. Do not wait for details; produce ideas first."
+name: noidea
+description: "Zero-input idea engine. Generates specific, testable project and product ideas even when the user has a vague idea or none at all, then deep-dives the ones they pick. Use whenever the user wants to find something to build or start, even with no details: 'brainstorm project ideas', 'find ideas', 'find opportunities', 'give me inspiration', 'what should I build', 'side project ideas', 'I don't know what to build', 'no idea what to build', 'pain point analysis', '找idea', '头脑风暴项目', '给我灵感', '不知道做什么', '做个什么好', '有什么好点子', '痛点分析', '随便来几个'. Do not wait for details; produce ideas first."
 ---
 
-# Idea Forge: Zero-Input Opportunity Discovery
+# noidea: Zero-Input Opportunity Discovery
 
 Turn "I have no idea" into a short, specific, actionable list. Two stages: Round 1 (curated ideas, react) then Stage 2 (one-page deep dive). The user should never have to answer questions before seeing ideas. Questionnaires make people quit, while reacting to concrete options is easy.
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.0.0] - 2026-12-11
+
+### Changed (breaking)
+
+- Renamed the project from **Idea Forge** (`idea-forge`) to **noidea**. The skill name and command are now `noidea` / `/noidea`, and install paths use `noidea` (e.g. `.claude/skills/noidea/`, `.cursor/rules/noidea.mdc`)
+- Remote installs download from `sunny-cloud01/noidea`. The version pin is `NOIDEA_REF`; `IDEA_FORGE_REF` still works as an alias
+- Shared-file markers are now `<!-- noidea:start -->` / `<!-- noidea:end -->`
+
+### Added
+
+- Migration from idea-forge: installing migrates old `<!-- idea-forge:* -->` markers in Copilot / AGENTS.md and removes the old `idea-forge` skill file and its `references/` (asks first unless `-f`). Uninstall removes both new and old copies
+- New installer banner and the trigger phrase "no idea what to build"
+
 ## [2.0.1] - 2026-12-11
 
 ### Fixed

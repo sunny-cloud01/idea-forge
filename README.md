@@ -1,4 +1,4 @@
-# Idea Forge
+# noidea
 
 <p align="center">
   <a href="README.md">English</a> | <a href="README_CN.md">中文</a>
@@ -7,10 +7,12 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Claude%20Code-Skill-6C4DFF?style=flat-square&logo=anthropic" alt="Claude Code Skill">
   <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="License: MIT">
-  <img src="https://img.shields.io/badge/version-2.0.0-333?style=flat-square" alt="Version 2.0.0">
+  <img src="https://img.shields.io/badge/version-3.0.0-333?style=flat-square" alt="Version 3.0.0">
 </p>
 
 A [Claude Code](https://claude.ai/code) skill (also installable for Cursor, Copilot, Windsurf and 10+ other agents) that turns "I have no idea" into a short list of specific, actionable project ideas. You don't fill in a questionnaire. It infers your profile, shows ideas first, and asks at most one optional question afterwards.
+
+> Formerly **Idea Forge** (`idea-forge`). Since v3.0.0 the command is `/noidea`. Re-running the installer moves an old install to the new name: it migrates the Copilot / AGENTS.md block and removes the old `idea-forge` skill files (asks first unless `-f`). `IDEA_FORGE_REF` still works as an alias of `NOIDEA_REF`.
 
 ## What This Skill Does
 
@@ -77,18 +79,18 @@ Zero-input start → Round 1 (9 ideas, 3 tiers) → You react → Deep-dive card
 
 | Agent              | Flag       | Install Path                           |
 | ------------------ | ---------- | -------------------------------------- |
-| **Claude Code**    | `claude`   | `.claude/skills/idea-forge/SKILL.md` + `references/` |
-| **Cursor**         | `cursor`   | `.cursor/rules/idea-forge.mdc`         |
-| **Windsurf**       | `windsurf` | `.windsurf/rules/idea-forge.md`        |
+| **Claude Code**    | `claude`   | `.claude/skills/noidea/SKILL.md` + `references/` |
+| **Cursor**         | `cursor`   | `.cursor/rules/noidea.mdc`         |
+| **Windsurf**       | `windsurf` | `.windsurf/rules/noidea.md`        |
 | **GitHub Copilot** | `copilot`  | `.github/copilot-instructions.md`      |
-| **Cline**          | `cline`    | `.clinerules/idea-forge.md`            |
-| **Hermes Agent**   | `hermes`   | `.hermes/skills/idea-forge/SKILL.md` + `references/` |
-| **OpenCode**       | `opencode` | `.opencode/skills/idea-forge/SKILL.md` + `references/` |
-| **Reasonix**       | `reasonix` | `.reasonix/skills/idea-forge.md`       |
+| **Cline**          | `cline`    | `.clinerules/noidea.md`            |
+| **Hermes Agent**   | `hermes`   | `.hermes/skills/noidea/SKILL.md` + `references/` |
+| **OpenCode**       | `opencode` | `.opencode/skills/noidea/SKILL.md` + `references/` |
+| **Reasonix**       | `reasonix` | `.reasonix/skills/noidea.md`       |
 | **Aider**          | `aider`    | `.aider.conf.md`                       |
-| **OpenAI Codex**   | `codex`    | `.codex/rules/idea-forge.md`           |
-| **Gemini CLI**     | `gemini`   | `.gemini/rules/idea-forge.md`          |
-| **Roo Code**       | `roo`      | `.roo/rules/idea-forge.md`             |
+| **OpenAI Codex**   | `codex`    | `.codex/rules/noidea.md`           |
+| **Gemini CLI**     | `gemini`   | `.gemini/rules/noidea.md`          |
+| **Roo Code**       | `roo`      | `.roo/rules/noidea.md`             |
 | **AGENTS.md**      | `agents`   | `AGENTS.md` (generic, multi-tool)      |
 
 Run `./install.sh --list` to see all supported agents and their paths.
@@ -98,22 +100,22 @@ Run `./install.sh --list` to see all supported agents and their paths.
 - Skill-folder agents (Claude Code, Hermes, OpenCode): `references/*.md` is copied next to `SKILL.md`.
 - Single-file agents (Cursor, Windsurf, Copilot, Cline, Aider, Codex, Gemini, Roo, Reasonix, AGENTS.md): the reference files are appended to the one file under their own headings.
 - Remote install downloads `SKILL.md` and every reference file, and fails if any download fails.
-- Copilot and AGENTS.md files are shared with your own instructions. Idea Forge writes only between `<!-- idea-forge:start -->` and `<!-- idea-forge:end -->` markers; reinstalling updates that block and leaves the rest of the file alone.
+- Copilot and AGENTS.md files are shared with your own instructions. noidea writes only between `<!-- noidea:start -->` and `<!-- noidea:end -->` markers; reinstalling updates that block and leaves the rest of the file alone.
 - Uninstall (`-u`) removes `SKILL.md`, `references/` and the skill folder for skill-folder agents. For Copilot and AGENTS.md it removes only the marked block, and deletes the file only if nothing else is left. `-u -a` removes it from every agent.
 
 ### Remote Install (via curl)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/idea-forge/main/install.sh | bash
-curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/idea-forge/main/install.sh | bash -s -- -t cursor -g
+curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/noidea/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/noidea/main/install.sh | bash -s -- -t cursor -g
 ```
 
-Remote installs download `SKILL.md` and all `references/` files first and abort with a non-zero exit if any fail. Set `IDEA_FORGE_REF=<tag-or-commit>` to pin a version (default: `main`), e.g. `curl -fsSL … | IDEA_FORGE_REF=<commit-sha> bash`.
+Remote installs download `SKILL.md` and all `references/` files first and abort with a non-zero exit if any fail. Set `NOIDEA_REF=<tag-or-commit>` to pin a version (default: `main`), e.g. `curl -fsSL … | NOIDEA_REF=<commit-sha> bash`.
 
 To upgrade an existing install, add `-f`. Without it the installer asks before overwriting (it reads your answer from the terminal), and skips the file if there is no terminal:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/idea-forge/main/install.sh | bash -s -- -f
+curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/noidea/main/install.sh | bash -s -- -f
 ```
 
 ### Uninstall
@@ -130,7 +132,7 @@ curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/idea-forge/main/insta
 Invoke the skill with:
 
 ```
-/idea-forge
+/noidea
 ```
 
 Or just say:
@@ -177,7 +179,7 @@ Lessons borrowed from open-source skills such as Anthropic's skill-creator and o
 
 - **Progressive disclosure**: `SKILL.md` stays short; lenses, research, scoring and domain seeds live in `references/` and load only when needed.
 - **Concise SKILL.md with a pushy description**: the description is the trigger, so it lists many English and Chinese phrasings.
-- **Produce first, then ask**: brainstorming skills often ask many questions first. Idea Forge inverts that and asks at most one optional question after the ideas.
+- **Produce first, then ask**: brainstorming skills often ask many questions first. noidea inverts that and asks at most one optional question after the ideas.
 - **Specificity gate**: ideas without a named user and trigger moment are dropped, which removes generic "AI-powered X for Y" output.
 - **Honest evidence**: `[Sourced: <url>]` or `[Inferred]` labels, and no invented links or statistics.
 - **Short curated rounds**: 9 ideas in 3 tiers read in two minutes, and reacting is easier than describing.
@@ -185,7 +187,7 @@ Lessons borrowed from open-source skills such as Anthropic's skill-creator and o
 ## Repository Structure
 
 ```
-idea-forge/
+noidea/
 ├── SKILL.md          # Core skill: flow, output format, constraints
 ├── references/       # Loaded on demand
 │   ├── lenses.md     # Idea lenses and specificity gate
@@ -208,7 +210,7 @@ Ways to contribute:
 
 - Add domain seeds to `references/domains.md`
 - Improve lenses and the scoring rubric
-- Add case studies of real projects built from Idea Forge
+- Add case studies of real projects built from noidea
 - Translate to additional languages
 
 ## License
