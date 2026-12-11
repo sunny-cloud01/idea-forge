@@ -1,155 +1,88 @@
+<div align="center">
+
 # noidea
 
-<p align="center">
-  <a href="README.md">English</a> | <a href="README_CN.md">中文</a>
-</p>
+**Got no idea what to build? Say so. Get nine you could start this weekend.**
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Claude%20Code-Skill-6C4DFF?style=flat-square&logo=anthropic" alt="Claude Code Skill">
-  <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="License: MIT">
-  <img src="https://img.shields.io/badge/version-3.0.0-333?style=flat-square" alt="Version 3.0.0">
-</p>
+A zero-input ideation skill for AI coding agents. It turns a vague prompt, or no prompt at all, into specific, testable project ideas, then turns the one you pick into a plan you can validate in 48 hours.
 
-A [Claude Code](https://claude.ai/code) skill (also installable for Cursor, Copilot, Windsurf and 10+ other agents) that turns "I have no idea" into a short list of specific, actionable project ideas. You don't fill in a questionnaire. It infers your profile, shows ideas first, and asks at most one optional question afterwards.
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+[![Version](https://img.shields.io/badge/version-3.0.0-333?style=flat-square)](CHANGELOG.md)
+[![Agents](https://img.shields.io/badge/agents-13-6C4DFF?style=flat-square)](#supported-agents)
+[![Claude Code Skill](https://img.shields.io/badge/Claude%20Code-skill-D97757?style=flat-square&logo=anthropic&logoColor=white)](https://code.claude.com/docs/en/overview)
+[![GitHub stars](https://img.shields.io/github/stars/sunny-cloud01/noidea?style=flat-square)](https://github.com/sunny-cloud01/noidea/stargazers)
 
-> Formerly **Idea Forge** (`idea-forge`). Since v3.0.0 the command is `/noidea`. Re-running the installer moves an old install to the new name: it migrates the Copilot / AGENTS.md block and removes the old `idea-forge` skill files (asks first unless `-f`). `IDEA_FORGE_REF` still works as an alias of `NOIDEA_REF`.
+**English** · [中文](README_CN.md)
 
-## What This Skill Does
+</div>
 
-1. **Zero-input start**: infers your skills and interests from your message, repo and language, states its assumptions in one line, and never blocks on questions
-2. **Round 1 in 3 tiers**: 9 curated ideas, split into Safe, Stretch and Wild, plus Top 3 picks for you
-3. **React, don't answer**: steer with short commands instead of describing what you want
-4. **Evidence labels**: every idea is marked `[Sourced: <url>]` (with the link that backs it) or `[Inferred]`
-5. **Deep-dive card**: one page per picked idea, ending in a 48-hour validation experiment
-6. **Ranking**: 1-5 scoring table and scenario recommendations when you compare 2+ ideas
+---
 
-## Workflow
+## Why noidea
 
-```
-Zero-input start → Round 1 (9 ideas, 3 tiers) → You react → Deep-dive card → Next step
-```
+Ask a chatbot for project ideas and you usually get one of two things: a questionnaire before anything useful happens, or a list of "AI-powered X for Y" that nobody would pay for.
 
-1. Say anything, even "给我灵感". The skill infers a profile and states its assumptions in one line.
-2. **Round 1** shows 9 ideas: **Safe** (3, proven category, quick to ship), **Stretch** (3, some novelty), **Wild** (3, contrarian or early bets). Each idea passes a specificity gate (a named user, a trigger moment, no generic "AI-powered X").
-3. React with a command:
+noidea works the other way around:
 
-| Command                   | Effect                                |
-| ------------------------- | ------------------------------------- |
-| a number (e.g. `3`)       | Deep dive that idea                   |
-| `more like #n`            | More ideas close to #n                |
-| `less like #n`            | Move away from #n                     |
-| `different direction`     | New Round 1 in another direction      |
-| `surprise me`             | Unexpected picks                      |
-| `combine #a #b`           | Merge two ideas                       |
-| `more`                    | Another 9 ideas, no repeats    |
-| `you pick`                | Deep dive the Top 3                   |
+- **Ideas first, questions later.** It reads the context it already has (your message, your repo, your language), states its assumptions in one line, and shows ideas right away. It asks at most one optional question, and only after the ideas.
+- **Specific or dropped.** Every idea must name a target user, the moment they feel the pain, a reason why now is the right time, and where the first 10 users come from. Ideas that fail this check are cut before you see them.
+- **Honest about evidence.** When a search tool is available, ideas are grounded in real discussions and labeled `[Sourced: <url>]`. Everything else is labeled `[Inferred]`. No made-up links, quotes or numbers.
+- **Built to be tested, not admired.** Each deep dive ends with a 48-hour experiment, a success metric and a kill criterion.
 
-4. The **deep-dive card** covers positioning, who and scenario, 3 core features, differentiation against named alternatives, monetization, MVP scope, a **48-hour validation experiment** (success metric plus kill criterion), first 10 users, and the main risk.
-5. Pick 2+ ideas and you also get a scoring table and recommendations (weekend, long-term, fastest revenue, learning).
-
-## Modes
-
-| Mode        | Trigger                                                          | Behavior                                  |
-| ----------- | ---------------------------------------------------------------- | ----------------------------------------- |
-| **Focused** | You name a domain (e.g. "remote work tools", "独居饮食")         | All ideas inside that domain              |
-| **Explore** | No direction ("给我灵感", "I don't know what to build")          | Ideas spread across 4+ domains            |
-
-## Installation
-
-### One-Click Install
+## Quick Start
 
 ```bash
-# Install to Claude Code (default)
-./install.sh
-
-# Install to a specific agent
-./install.sh -t cursor
-./install.sh -t windsurf
-./install.sh -t copilot
-./install.sh -t cline
-
-# Global install (available to all projects)
-./install.sh -t claude -g
-
-# Install to all agents in current project
-./install.sh -a
-```
-
-### Supported Agents
-
-| Agent              | Flag       | Install Path                           |
-| ------------------ | ---------- | -------------------------------------- |
-| **Claude Code**    | `claude`   | `.claude/skills/noidea/SKILL.md` + `references/` |
-| **Cursor**         | `cursor`   | `.cursor/rules/noidea.mdc`         |
-| **Windsurf**       | `windsurf` | `.windsurf/rules/noidea.md`        |
-| **GitHub Copilot** | `copilot`  | `.github/copilot-instructions.md`      |
-| **Cline**          | `cline`    | `.clinerules/noidea.md`            |
-| **Hermes Agent**   | `hermes`   | `.hermes/skills/noidea/SKILL.md` + `references/` |
-| **OpenCode**       | `opencode` | `.opencode/skills/noidea/SKILL.md` + `references/` |
-| **Reasonix**       | `reasonix` | `.reasonix/skills/noidea.md`       |
-| **Aider**          | `aider`    | `.aider.conf.md`                       |
-| **OpenAI Codex**   | `codex`    | `.codex/rules/noidea.md`           |
-| **Gemini CLI**     | `gemini`   | `.gemini/rules/noidea.md`          |
-| **Roo Code**       | `roo`      | `.roo/rules/noidea.md`             |
-| **AGENTS.md**      | `agents`   | `AGENTS.md` (generic, multi-tool)      |
-
-Run `./install.sh --list` to see all supported agents and their paths.
-
-**How references are installed.** `SKILL.md` loads detail files from `references/` only when needed (progressive disclosure).
-
-- Skill-folder agents (Claude Code, Hermes, OpenCode): `references/*.md` is copied next to `SKILL.md`.
-- Single-file agents (Cursor, Windsurf, Copilot, Cline, Aider, Codex, Gemini, Roo, Reasonix, AGENTS.md): the reference files are appended to the one file under their own headings.
-- Remote install downloads `SKILL.md` and every reference file, and fails if any download fails.
-- Copilot and AGENTS.md files are shared with your own instructions. noidea writes only between `<!-- noidea:start -->` and `<!-- noidea:end -->` markers; reinstalling updates that block and leaves the rest of the file alone.
-- Uninstall (`-u`) removes `SKILL.md`, `references/` and the skill folder for skill-folder agents. For Copilot and AGENTS.md it removes only the marked block, and deletes the file only if nothing else is left. `-u -a` removes it from every agent.
-
-### Remote Install (via curl)
-
-```bash
+# Claude Code: installs into the current project (or globally outside a git repo)
 curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/noidea/main/install.sh | bash
-curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/noidea/main/install.sh | bash -s -- -t cursor -g
 ```
 
-Remote installs download `SKILL.md` and all `references/` files first and abort with a non-zero exit if any fail. Set `NOIDEA_REF=<tag-or-commit>` to pin a version (default: `main`), e.g. `curl -fsSL … | NOIDEA_REF=<commit-sha> bash`.
-
-To upgrade an existing install, add `-f`. Without it the installer asks before overwriting (it reads your answer from the terminal), and skips the file if there is no terminal:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/noidea/main/install.sh | bash -s -- -f
-```
-
-### Uninstall
-
-```bash
-./install.sh -u                  # Remove from Claude Code (default)
-./install.sh -u -t cursor        # Remove from Cursor
-./install.sh -u -t claude -g     # Remove global install
-./install.sh -u -a               # Remove from every agent in this project
-```
-
-## Usage
-
-Invoke the skill with:
+Then, in your agent:
 
 ```
 /noidea
 ```
 
-Or just say:
+Or just say *"I have no idea what to build"* or *"给我灵感"*. That's all the input it needs.
 
-- "brainstorm some project ideas"
-- "what should I build?"
-- "I don't know what to build"
-- "find opportunities in healthcare AI"
-- "给我灵感"
-- "痛点分析：远程办公"
+Installing for a different agent? See [Installation](#installation).
 
-No details are required. The skill picks focused or explore mode from your input.
-
-## Example Output
+## How It Works
 
 ```
-Assuming (from your repo: TypeScript, GitHub Actions): solo dev, weekend to 2 weeks, learning plus small income. Say the word to change.
+ ┌──────────────┐    ┌────────────────────┐    ┌────────────┐    ┌─────────────────┐
+ │  Zero-input  │ →  │      Round 1       │ →  │  You react │ →  │    Deep dive    │
+ │    start     │    │ 9 ideas · 3 tiers  │    │ (one word) │    │ 1-page card +   │
+ │ infer & say  │    │ Safe/Stretch/Wild  │    │            │    │ 48h experiment  │
+ └──────────────┘    └────────────────────┘    └────────────┘    └─────────────────┘
+```
+
+1. **Zero-input start.** noidea builds a quick profile from at most 2-3 cheap signals and tells you what it assumed, for example: *"Assuming (from your repo: TypeScript, GitHub Actions): solo dev, weekend to 2 weeks, learning plus small income."* Correct it in one sentence, or ignore it.
+2. **Round 1.** It generates 20+ candidates through several idea lenses (pain mining, why-now shifts, unbundling, manual-to-automated, boring vertical niches and more), filters them through the specificity check, and shows the best 9 in three tiers:
+
+   | Tier | What you get |
+   | --- | --- |
+   | **Safe** | Proven category, quick to ship |
+   | **Stretch** | Clear need, some novelty or a harder build |
+   | **Wild** | Contrarian or early bets, higher variance |
+
+   It closes with its **Top 3 picks for you** and why.
+3. **You react.** No forms. Reply with a number or a short command (see [Commands](#commands)).
+4. **Deep dive.** The idea you pick becomes a one-page card. Compare two or more and you also get a scoring table and a pick for each goal (weekend, long-term, fastest revenue, learning).
+
+**Two modes, chosen automatically:**
+
+| Mode | When | Behavior |
+| --- | --- | --- |
+| **Focused** | You name a domain ("remote work tools", "独居饮食") | All 9 ideas stay inside it |
+| **Explore** | You give no direction ("给我灵感") | Ideas spread across 4+ domains |
+
+## Example
+
+**Round 1** (excerpt):
+
+```
+Assuming (from your repo: TypeScript, GitHub Actions): solo dev, weekend to 2 weeks,
+learning plus small income. Say the word to change.
 
 SAFE
 [1] InvoiceNag — Freelancers chase late invoices by hand; a CLI drafts and schedules
@@ -171,52 +104,167 @@ Top 3 for you: #1 (ships this weekend), #4 (matches your repo), #7 (best story)
 Reply with a number, "more like #4", "different direction", "surprise me" or "combine #1 #4".
 ```
 
-A deep-dive card then ends with a validation experiment, for example: "Post a mock-up in two freelancer communities. Success: 10 replies asking for access. Kill: fewer than 3 in 48 hours."
+**Deep dive** (you reply `1`, excerpt):
+
+```
+## [1] InvoiceNag
+Positioning:   A CLI that turns a CSV of unpaid invoices into scheduled, polite reminders,
+               for freelancers who don't want a full accounting suite.
+Who + scenario: A freelance designer with 6 clients. Invoice #23 is 7 days late, and
+               writing "just following up…" for the third time feels awkward.
+Core features: CSV import · tone-adjusted reminder drafts · send schedule (day 3 / 7 / 14)
+MVP:           Node CLI + SMTP, about 2 days (estimate)
+48h validation: Post a mock-up in two freelancer communities.
+               Success: 10 replies asking for access. Kill: fewer than 3 in 48 hours.
+Main risk:     Invoicing tools already send reminders; the wedge is "no new tool to adopt".
+```
+
+The full card also covers differentiation against named alternatives, monetization, and a first-10-users plan.
+
+## Commands
+
+| Reply | Effect |
+| --- | --- |
+| a number, e.g. `3` | Deep dive that idea |
+| `more like #n` / `less like #n` | Steer toward or away from an idea |
+| `different direction` / `换个方向` | Fresh Round 1 in another direction, nothing re-asked |
+| `surprise me` | Unexpected picks |
+| `combine #a #b` | Merge two ideas into one |
+| `more` | Another 9 ideas, no repeats |
+| `you pick` | Deep dive the Top 3 |
+
+## Installation
+
+### Supported agents
+
+| Agent | Flag | Project path |
+| --- | --- | --- |
+| **Claude Code** | `claude` | `.claude/skills/noidea/SKILL.md` + `references/` |
+| **Cursor** | `cursor` | `.cursor/rules/noidea.mdc` |
+| **Windsurf** | `windsurf` | `.windsurf/rules/noidea.md` |
+| **GitHub Copilot** | `copilot` | `.github/copilot-instructions.md` (marked section) |
+| **Cline** | `cline` | `.clinerules/noidea.md` |
+| **Hermes Agent** | `hermes` | `.hermes/skills/noidea/SKILL.md` + `references/` |
+| **OpenCode** | `opencode` | `.opencode/skills/noidea/SKILL.md` + `references/` |
+| **Reasonix** | `reasonix` | `.reasonix/skills/noidea.md` |
+| **Aider** | `aider` | `.aider.conf.md` |
+| **OpenAI Codex** | `codex` | `.codex/rules/noidea.md` |
+| **Gemini CLI** | `gemini` | `.gemini/rules/noidea.md` |
+| **Roo Code** | `roo` | `.roo/rules/noidea.md` |
+| **AGENTS.md** | `agents` | `AGENTS.md` (marked section) |
+
+Run `./install.sh --list` for global paths as well.
+
+### Remote install
+
+```bash
+# Claude Code (default)
+curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/noidea/main/install.sh | bash
+
+# Any other agent, e.g. Cursor, globally
+curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/noidea/main/install.sh | bash -s -- -t cursor -g
+
+# Pin a version (tag or commit)
+curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/noidea/main/install.sh | NOIDEA_REF=<commit-sha> bash
+```
+
+### From a clone
+
+```bash
+git clone https://github.com/sunny-cloud01/noidea.git && cd noidea
+./install.sh                 # Claude Code
+./install.sh -t cursor       # a specific agent
+./install.sh -a              # every supported agent in the current project
+```
+
+### Options
+
+| Option | Description |
+| --- | --- |
+| `-t, --target <name>` | Agent to install to (default: `claude`) |
+| `-l, --local` / `-g, --global` | Project directory or home directory. Default: project if inside a git repo, otherwise global |
+| `-a, --all` | All 13 agents. Outside a git repo it needs `-l` or `-g` |
+| `-f, --force` | Overwrite or update without asking |
+| `-u, --uninstall` | Remove (combine with `-t` or `-a`) |
+| `--list` | Show agents and paths |
+
+### Upgrade and uninstall
+
+```bash
+# Upgrade: re-run with -f (without it, the installer asks before overwriting)
+curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/noidea/main/install.sh | bash -s -- -f
+
+./install.sh -u              # remove from Claude Code
+./install.sh -u -t cursor    # remove from Cursor
+./install.sh -u -a           # remove from every agent in this project
+```
+
+<details>
+<summary><b>What the installer touches</b></summary>
+
+- **Skill-folder agents** (Claude Code, Hermes, OpenCode) get `SKILL.md` plus `references/`, which the agent reads only when needed.
+- **Single-file agents** get one file with the references inlined under their own headings.
+- **Shared files** (`copilot-instructions.md`, `AGENTS.md`) often hold your own instructions. noidea writes only between `<!-- noidea:start -->` and `<!-- noidea:end -->`. Reinstalling updates that section; uninstalling removes only that section and deletes the file only if nothing else is left.
+- **Remote installs are all-or-nothing.** `SKILL.md` and every reference file are downloaded first. If any download fails, nothing is installed and the script exits non-zero.
+
+</details>
+
+<details>
+<summary><b>Upgrading from Idea Forge</b></summary>
+
+noidea was called **Idea Forge** (`idea-forge`) before v3.0.0. Re-run the installer and it migrates for you: the Copilot / AGENTS.md section moves to the new markers, and the old `idea-forge` skill files are removed (it asks first unless you pass `-f`). The command is now `/noidea`. `IDEA_FORGE_REF` still works as an alias of `NOIDEA_REF`.
+
+</details>
 
 ## Design Principles
 
-Lessons borrowed from open-source skills such as Anthropic's skill-creator and obra/superpowers:
+Inspired by open-source skills such as Anthropic's [skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator) and [obra/superpowers](https://github.com/obra/superpowers):
 
-- **Progressive disclosure**: `SKILL.md` stays short; lenses, research, scoring and domain seeds live in `references/` and load only when needed.
-- **Concise SKILL.md with a pushy description**: the description is the trigger, so it lists many English and Chinese phrasings.
-- **Produce first, then ask**: brainstorming skills often ask many questions first. noidea inverts that and asks at most one optional question after the ideas.
-- **Specificity gate**: ideas without a named user and trigger moment are dropped, which removes generic "AI-powered X for Y" output.
-- **Honest evidence**: `[Sourced: <url>]` or `[Inferred]` labels, and no invented links or statistics.
-- **Short curated rounds**: 9 ideas in 3 tiers read in two minutes, and reacting is easier than describing.
+- **Progressive disclosure.** `SKILL.md` stays short. Lenses, research queries, scoring and domain seeds live in `references/` and load only when a step needs them.
+- **The description is the trigger.** It lists many English and Chinese phrasings so the skill activates on vague requests.
+- **Reacting beats describing.** Picking from nine concrete options is easier than explaining what you want from scratch.
+- **Ideas are hypotheses.** Every plan ends with a cheap test and a point at which to stop.
 
-## Repository Structure
+## FAQ
+
+**Does it need internet access?**
+No. With a search tool, ideas can be `[Sourced]` from real discussions. Without one, noidea says so once and labels everything `[Inferred]`.
+
+**Does it read my code?**
+Only lightly: your message, plus a README, package manifest or memory file if present. It doesn't scan the codebase or read commit history, and the "Assuming" line tells you what it used.
+
+**Which language does it answer in?**
+Yours. Chinese in, Chinese out; English in, English out.
+
+**Will it start writing code?**
+No. After a deep dive it offers to scaffold the MVP, draft landing page copy or refine the idea, and waits for you.
+
+## Project Structure
 
 ```
 noidea/
-├── SKILL.md          # Core skill: flow, output format, constraints
-├── references/       # Loaded on demand
-│   ├── lenses.md     # Idea lenses and specificity gate
-│   ├── research.md   # Search queries and evidence labels
-│   ├── deep-dive.md  # Deep-dive card and 48-hour validation
-│   ├── scoring.md    # Scoring matrix and recommendations
-│   └── domains.md    # Domain seeds for explore mode
-├── install.sh        # Multi-agent installer (copies or inlines references/)
-├── README.md / README_CN.md
-├── CONTRIBUTING.md
-├── CHANGELOG.md
-└── CLAUDE.md
+├── SKILL.md            # The skill: flow, output format, rules
+├── references/         # Loaded on demand
+│   ├── lenses.md       # Idea lenses and the specificity check
+│   ├── research.md     # Search queries and evidence labels
+│   ├── deep-dive.md    # Deep-dive card and 48-hour validation
+│   ├── scoring.md      # Scoring matrix and recommendations
+│   └── domains.md      # Domain seeds for explore mode
+├── install.sh          # Installer for 13 agents
+└── README.md · README_CN.md · CHANGELOG.md · CONTRIBUTING.md
 ```
 
 ## Contributing
 
-Contributions welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+Contributions are welcome, especially:
 
-Ways to contribute:
+- new domain seeds in `references/domains.md`
+- better lenses or scoring rules
+- case studies of projects you built from a noidea idea (what worked, what didn't)
+- support for more agents
 
-- Add domain seeds to `references/domains.md`
-- Improve lenses and the scoring rubric
-- Add case studies of real projects built from noidea
-- Translate to additional languages
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and how to test the installer. Release notes are in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-MIT © 2026 — See [LICENSE](LICENSE) for details.
-
-## Acknowledgments
-
-Built for [Claude Code](https://claude.ai/code) — the AI-powered CLI for software engineering.
+[MIT](LICENSE)

@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Docs
+
+- Rewrote README.md and README_CN.md: problem statement, quick start, how it works, Round 1 and deep-dive examples, commands, full install options, FAQ
+
 ## [3.0.0] - 2026-12-11
 
 ### Changed (breaking)

@@ -1,155 +1,89 @@
+<div align="center">
+
 # noidea
 
-<p align="center">
-  <a href="README.md">English</a> | <a href="README_CN.md">中文</a>
-</p>
+**不知道做什么？直接说。马上给你 9 个这周末就能动手的点子。**
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Claude%20Code-Skill-6C4DFF?style=flat-square&logo=anthropic" alt="Claude Code Skill">
-  <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="License: MIT">
-  <img src="https://img.shields.io/badge/version-3.0.0-333?style=flat-square" alt="Version 3.0.0">
-</p>
+一个面向 AI 编程助手的零输入灵感技能。哪怕你只有一句模糊的话，甚至什么都没想好，它也能给出具体、可验证的项目创意；你选中的那个，会被拆解成一份 48 小时内就能验证的行动计划。
 
-一个用于 [Claude Code](https://claude.ai/code) 的技能（也可安装到 Cursor、Copilot、Windsurf 等 10 多种 Agent），把"我没有任何想法"变成一份简短、具体、可执行的项目创意清单。你不需要填问卷：它会自行推断你的画像，先给出创意，最多在之后问一个可选问题。
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+[![Version](https://img.shields.io/badge/version-3.0.0-333?style=flat-square)](CHANGELOG.md)
+[![Agents](https://img.shields.io/badge/agents-13-6C4DFF?style=flat-square)](#支持的-agent)
+[![Claude Code Skill](https://img.shields.io/badge/Claude%20Code-skill-D97757?style=flat-square&logo=anthropic&logoColor=white)](https://code.claude.com/docs/en/overview)
+[![GitHub stars](https://img.shields.io/github/stars/sunny-cloud01/noidea?style=flat-square)](https://github.com/sunny-cloud01/noidea/stargazers)
 
-> 本项目原名 **Idea Forge**（`idea-forge`）。从 v3.0.0 起命令改为 `/noidea`。重新运行安装脚本会把旧安装迁移到新名字：迁移 Copilot / AGENTS.md 中的内容段，并删除旧的 `idea-forge` 技能文件（不加 `-f` 时会先询问）。`IDEA_FORGE_REF` 仍可作为 `NOIDEA_REF` 的别名使用。
+[English](README.md) · **中文**
 
-## 功能特性
+</div>
 
-1. **零输入启动**：从你的消息、仓库和语言中推断技能与兴趣，用一行话说明假设，绝不被提问卡住
-2. **第一轮分三档**：9 个精选创意，分为稳妥、进阶、狂野三档，外加"为你推荐的 Top 3"
-3. **反应而非回答**：用简短指令调整方向，不必描述你想要什么
-4. **证据标签**：每个创意标注 `[Sourced: <url>]`（附上支撑它的真实链接）或 `[Inferred]`（推断）
-5. **深度拆解卡片**：每个选中的创意一页纸，以 48 小时验证实验收尾
-6. **排序**：对比 2 个及以上创意时给出 1-5 分评分表和场景化推荐
+---
 
-## 工作流程
+## 为什么是 noidea
 
-```
-零输入启动 → 第一轮（9 个创意，3 档）→ 你的反应 → 深度拆解卡片 → 下一步
-```
+让聊天机器人帮你想项目，通常会遇到两种情况：要么先填一堆问卷才给答案，要么给你一串"AI 驱动的 X"，听着热闹，却没人愿意付钱。
 
-1. 随便说点什么，哪怕只是"给我灵感"。技能会推断画像，并用一行话说明假设。
-2. **第一轮**展示 9 个创意：**稳妥**（3 个，成熟品类、能快速上线）、**进阶**（3 个，有一定新意）、**狂野**（3 个，反共识或早期押注）。每个创意都要通过具体性检验（有明确的用户、触发时刻，拒绝泛泛的"AI 驱动的 X"）。
-3. 用指令回应：
+noidea 反过来做：
 
-| 指令                      | 效果                           |
-| ------------------------- | ------------------------------ |
-| 数字（如 `3`）            | 深度拆解该创意                 |
-| `more like #n`            | 给出更接近 #n 的创意           |
-| `less like #n`            | 远离 #n                        |
-| `different direction`     | 换个方向重新生成第一轮         |
-| `surprise me`             | 来点意外的                     |
-| `combine #a #b`           | 合并两个创意                   |
-| `more`                    | 再来 9 个创意，不重复           |
-| `you pick`                | 深度拆解 Top 3                 |
+- **先给创意，再提问。** 它利用手头已有的信息（你的消息、当前仓库、你用的语言）推断你的情况，用一行话说明假设，然后直接给出创意。最多只问一个可选问题，而且放在创意之后。
+- **不具体就淘汰。** 每个创意都必须说清楚：给谁用、在什么时刻痛、为什么现在做、前 10 个用户从哪来。达不到的，在你看到之前就被筛掉了。
+- **证据诚实。** 有搜索工具时，创意会以真实讨论为依据，标注 `[Sourced: <链接>]`；其余一律标注 `[Inferred]`（推断）。不编造链接、引文或数据。
+- **为验证而生。** 每次深度拆解都以一个 48 小时实验收尾，附带成功指标和放弃标准。
 
-4. **深度拆解卡片**包含：定位、用户与场景、3 个核心功能、与具名竞品的差异化、变现、MVP 范围、**48 小时验证实验**（成功指标加放弃标准）、前 10 个用户的获取方式、主要风险。
-5. 选择 2 个及以上创意时，还会得到评分表和推荐（周末项目、长期项目、最快变现、学习价值）。
-
-## 模式
-
-| 模式         | 触发方式                                       | 行为                   |
-| ------------ | ---------------------------------------------- | ---------------------- |
-| **聚焦模式** | 用户指定领域（如"远程办公工具"、"独居饮食"）   | 所有创意都在该领域内   |
-| **探索模式** | 用户没有明确方向（"给我灵感"、"不知道做什么"） | 创意分布在 4 个以上领域|
-
-## 安装
-
-### 一键安装
+## 快速开始
 
 ```bash
-# 安装到 Claude Code（默认）
-./install.sh
-
-# 安装到指定 Agent
-./install.sh -t cursor
-./install.sh -t windsurf
-./install.sh -t copilot
-./install.sh -t cline
-
-# 全局安装（所有项目可用）
-./install.sh -t claude -g
-
-# 安装到当前项目的所有 Agent
-./install.sh -a
-```
-
-### 支持的 Agent
-
-| Agent              | 标识       | 安装路径                               |
-| ------------------ | ---------- | -------------------------------------- |
-| **Claude Code**    | `claude`   | `.claude/skills/noidea/SKILL.md` + `references/` |
-| **Cursor**         | `cursor`   | `.cursor/rules/noidea.mdc`         |
-| **Windsurf**       | `windsurf` | `.windsurf/rules/noidea.md`        |
-| **GitHub Copilot** | `copilot`  | `.github/copilot-instructions.md`      |
-| **Cline**          | `cline`    | `.clinerules/noidea.md`            |
-| **Hermes Agent**   | `hermes`   | `.hermes/skills/noidea/SKILL.md` + `references/` |
-| **OpenCode**       | `opencode` | `.opencode/skills/noidea/SKILL.md` + `references/` |
-| **Reasonix**       | `reasonix` | `.reasonix/skills/noidea.md`       |
-| **Aider**          | `aider`    | `.aider.conf.md`                       |
-| **OpenAI Codex**   | `codex`    | `.codex/rules/noidea.md`           |
-| **Gemini CLI**     | `gemini`   | `.gemini/rules/noidea.md`          |
-| **Roo Code**       | `roo`      | `.roo/rules/noidea.md`             |
-| **AGENTS.md**      | `agents`   | `AGENTS.md`（通用多工具格式）          |
-
-运行 `./install.sh --list` 查看所有支持的 Agent 及其路径。
-
-**references 的安装方式。** `SKILL.md` 只在需要时才读取 `references/` 中的细节文件（渐进式披露）。
-
-- 技能目录型 Agent（Claude Code、Hermes、OpenCode）：把 `references/*.md` 复制到 `SKILL.md` 旁边。
-- 单文件型 Agent（Cursor、Windsurf、Copilot、Cline、Aider、Codex、Gemini、Roo、Reasonix、AGENTS.md）：把参考文件按标题追加到同一个文件中。
-- 远程安装会下载 `SKILL.md` 和每个参考文件，任一文件下载失败则安装失败（退出码非零）。可用 `NOIDEA_REF=<tag 或 commit>` 固定版本（默认 `main`）。
-- Copilot 和 AGENTS.md 文件里也有你自己的指令。noidea 只写入 `<!-- noidea:start -->` 与 `<!-- noidea:end -->` 两个标记之间的内容；重复安装只更新这一段，文件其余内容不动。
-- 卸载（`-u`）会为技能目录型 Agent 删除 `SKILL.md`、`references/` 和技能目录。对 Copilot 和 AGENTS.md 只删除标记之间的内容，文件里没有其他内容时才删除文件。`-u -a` 会从所有 Agent 中移除。
-
-### 远程安装（通过 curl）
-
-```bash
+# 安装到 Claude Code：在 git 仓库内装到当前项目，否则装到全局
 curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/noidea/main/install.sh | bash
-curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/noidea/main/install.sh | bash -s -- -t cursor -g
 ```
 
-远程安装会先下载 `SKILL.md` 和全部 `references/` 文件，任一失败就以非零退出码中止。可用 `NOIDEA_REF=<tag 或 commit>` 固定版本（默认 `main`），例如 `curl -fsSL … | NOIDEA_REF=<commit-sha> bash`。
-
-升级已有安装时加上 `-f`。不加的话，安装脚本会在覆盖前询问（从终端读取你的回答），没有终端时则跳过该文件：
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/noidea/main/install.sh | bash -s -- -f
-```
-
-### 卸载
-
-```bash
-./install.sh -u                  # 从 Claude Code 移除（默认）
-./install.sh -u -t cursor        # 从 Cursor 移除
-./install.sh -u -t claude -g     # 移除全局安装
-./install.sh -u -a               # 从本项目的所有 Agent 中移除
-```
-
-## 使用方法
-
-通过以下方式触发：
+然后在你的 Agent 里输入：
 
 ```
 /noidea
 ```
 
-或者直接说：
+或者直接说 *"给我灵感"*、*"不知道做什么好"*。这就是它需要的全部输入。
 
-- "帮我头脑风暴一些项目想法"
-- "不知道做什么好"
-- "给我灵感"
-- "找找医疗 AI 方向的机会"
-- "what should I build?"
-- "痛点分析：远程办公"
+要装到其他 Agent？请看 [安装](#安装)。
 
-无需提供任何细节。技能会根据你的输入自动判断使用聚焦模式还是探索模式。
-
-## 输出示例
+## 工作原理
 
 ```
-假设（依据你的仓库：TypeScript、GitHub Actions）：独立开发者，周末到 2 周，目标是学习加少量收入。想改请直接说。
+ ┌──────────────┐    ┌────────────────────┐    ┌────────────┐    ┌─────────────────┐
+ │  Zero-input  │ →  │      Round 1       │ →  │  You react │ →  │    Deep dive    │
+ │    start     │    │ 9 ideas · 3 tiers  │    │ (one word) │    │ 1-page card +   │
+ │ infer & say  │    │ Safe/Stretch/Wild  │    │            │    │ 48h experiment  │
+ └──────────────┘    └────────────────────┘    └────────────┘    └─────────────────┘
+   零输入启动             第一轮：9 个创意           你来回应            深度拆解
+```
+
+1. **零输入启动。** noidea 最多读取 2-3 处轻量信息来推断你的情况，并告诉你它的假设，例如：*"假设（依据你的仓库：TypeScript、GitHub Actions）：独立开发者，周末到 2 周，目标是学习加少量收入。"* 一句话就能纠正，不纠正也没关系。
+2. **第一轮。** 它从多个创意视角（痛点挖掘、"为什么是现在"的时机变化、拆分与重组、人工转自动化、冷门垂直行业等）生成 20 个以上的候选，经过具体性检验后，挑出最好的 9 个，分三档展示：
+
+   | 档位 | 特点 |
+   | --- | --- |
+   | **稳妥** | 成熟品类，能快速上线 |
+   | **进阶** | 需求明确，有一定新意或实现难度 |
+   | **狂野** | 反共识或早期押注，波动更大 |
+
+   最后给出 **为你推荐的 Top 3** 及理由。
+3. **你来回应。** 不用填表，回一个数字或一个短指令即可（见 [指令](#指令)）。
+4. **深度拆解。** 你选中的创意会变成一页纸的卡片。同时对比两个及以上时，还会附上评分表，并按不同目标（周末项目、长期产品、最快变现、学习成长）各推荐一个。
+
+**两种模式，自动判断：**
+
+| 模式 | 触发条件 | 行为 |
+| --- | --- | --- |
+| **聚焦** | 你说了领域（"远程办公工具"、"独居饮食"） | 9 个创意都在该领域内 |
+| **探索** | 你没给方向（"给我灵感"） | 创意分布在 4 个以上领域 |
+
+## 示例
+
+**第一轮**（节选）：
+
+```
+假设（依据你的仓库：TypeScript、GitHub Actions）：独立开发者，周末到 2 周，
+目标是学习加少量收入。想改请直接说。
 
 稳妥
 [1] 催款喵 — 自由职业者手动催款很尴尬；命令行工具读取 CSV，自动生成并定时发送
@@ -171,52 +105,167 @@ curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/noidea/main/install.s
 回复数字、"more like #4"、"换个方向"、"surprise me" 或 "combine #1 #4"。
 ```
 
-深度拆解卡片会以验证实验收尾，例如："在两个自由职业者社群发布原型图。成功：10 条回复询问如何获取。放弃：48 小时内少于 3 条。"
+**深度拆解**（你回复 `1`，节选）：
 
-## 设计原则
+```
+## [1] 催款喵
+定位：      把一份未付款发票 CSV 变成定时、礼貌的催款提醒的命令行工具，
+            给不想用整套财务软件的自由职业者。
+用户与场景：一位有 6 个客户的自由设计师。第 23 号发票已逾期 7 天，
+            第三次写"想跟进一下……"实在开不了口。
+核心功能：  CSV 导入 · 按语气生成提醒 · 发送计划（第 3 / 7 / 14 天）
+MVP：       Node CLI + SMTP，约 2 天（估算）
+48 小时验证：在两个自由职业者社区发布原型截图。
+            成功：10 条回复想要试用。放弃：48 小时内少于 3 条。
+主要风险：  记账软件已经能发提醒；切入点是"不用再装一个新工具"。
+```
 
-借鉴了 Anthropic skill-creator、obra/superpowers 等开源技能的经验：
+完整卡片还包括与具体竞品的差异、变现方式和前 10 个用户的获取计划。
 
-- **渐进式披露**：`SKILL.md` 保持精简；思考透镜、调研、评分和领域种子放在 `references/`，按需加载。
-- **精简的 SKILL.md 与"强势"的描述**：description 就是触发器，因此列出大量中英文说法。
-- **先产出，再提问**：很多头脑风暴类技能先问一堆问题。noidea 反过来，创意之后最多问一个可选问题。
-- **具体性检验**：没有明确用户和触发时刻的创意会被剔除，避免泛泛的"AI 驱动的 X"。
-- **诚实的证据**：`[Sourced: <url>]` 或 `[Inferred]` 标签，不编造链接和数据。
-- **简短的精选轮次**：3 档 9 个创意，两分钟读完；做出反应比描述需求更容易。
+## 指令
 
-## 仓库结构
+| 回复 | 效果 |
+| --- | --- |
+| 数字，如 `3` | 深度拆解这个创意 |
+| `more like #n` / `less like #n` | 往某个创意靠近或远离 |
+| `换个方向` / `different direction` | 换个方向重新来一轮，不重复提问 |
+| `surprise me` | 来点意想不到的 |
+| `combine #a #b` | 把两个创意合并成一个 |
+| `more` | 再来 9 个，不重复 |
+| `you pick` / `你来选` | 深度拆解 Top 3 |
+
+## 安装
+
+### 支持的 Agent
+
+| Agent | 参数 | 项目内路径 |
+| --- | --- | --- |
+| **Claude Code** | `claude` | `.claude/skills/noidea/SKILL.md` + `references/` |
+| **Cursor** | `cursor` | `.cursor/rules/noidea.mdc` |
+| **Windsurf** | `windsurf` | `.windsurf/rules/noidea.md` |
+| **GitHub Copilot** | `copilot` | `.github/copilot-instructions.md`（标记段落） |
+| **Cline** | `cline` | `.clinerules/noidea.md` |
+| **Hermes Agent** | `hermes` | `.hermes/skills/noidea/SKILL.md` + `references/` |
+| **OpenCode** | `opencode` | `.opencode/skills/noidea/SKILL.md` + `references/` |
+| **Reasonix** | `reasonix` | `.reasonix/skills/noidea.md` |
+| **Aider** | `aider` | `.aider.conf.md` |
+| **OpenAI Codex** | `codex` | `.codex/rules/noidea.md` |
+| **Gemini CLI** | `gemini` | `.gemini/rules/noidea.md` |
+| **Roo Code** | `roo` | `.roo/rules/noidea.md` |
+| **AGENTS.md** | `agents` | `AGENTS.md`（标记段落） |
+
+运行 `./install.sh --list` 可同时查看全局路径。
+
+### 远程安装
+
+```bash
+# Claude Code（默认）
+curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/noidea/main/install.sh | bash
+
+# 其他 Agent，例如全局安装到 Cursor
+curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/noidea/main/install.sh | bash -s -- -t cursor -g
+
+# 固定版本（tag 或 commit）
+curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/noidea/main/install.sh | NOIDEA_REF=<commit-sha> bash
+```
+
+### 从仓库安装
+
+```bash
+git clone https://github.com/sunny-cloud01/noidea.git && cd noidea
+./install.sh                 # Claude Code
+./install.sh -t cursor       # 指定 Agent
+./install.sh -a              # 当前项目中的所有 Agent
+```
+
+### 参数
+
+| 参数 | 说明 |
+| --- | --- |
+| `-t, --target <name>` | 安装到哪个 Agent（默认 `claude`） |
+| `-l, --local` / `-g, --global` | 装到项目目录或用户主目录。默认：在 git 仓库内装到项目，否则装到全局 |
+| `-a, --all` | 全部 13 个 Agent。在 git 仓库外需要加 `-l` 或 `-g` |
+| `-f, --force` | 覆盖或更新时不再询问 |
+| `-u, --uninstall` | 卸载（配合 `-t` 或 `-a`） |
+| `--list` | 列出 Agent 和路径 |
+
+### 升级与卸载
+
+```bash
+# 升级：加 -f 重新运行（不加的话，覆盖前会询问）
+curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/noidea/main/install.sh | bash -s -- -f
+
+./install.sh -u              # 从 Claude Code 卸载
+./install.sh -u -t cursor    # 从 Cursor 卸载
+./install.sh -u -a           # 从本项目的所有 Agent 卸载
+```
+
+<details>
+<summary><b>安装脚本会改动哪些文件</b></summary>
+
+- **技能目录型 Agent**（Claude Code、Hermes、OpenCode）：写入 `SKILL.md` 和 `references/`，Agent 只在需要时读取参考文件。
+- **单文件型 Agent**：写入一个文件，参考内容按标题内嵌其中。
+- **共享文件**（`copilot-instructions.md`、`AGENTS.md`）里通常有你自己的指令。noidea 只写入 `<!-- noidea:start -->` 与 `<!-- noidea:end -->` 之间的内容。重复安装只更新这一段；卸载只删除这一段，文件中没有其他内容时才删除文件。
+- **远程安装要么全装，要么不装。** 先下载 `SKILL.md` 和全部参考文件，任一下载失败就什么都不装，并以非零退出码结束。
+
+</details>
+
+<details>
+<summary><b>从 Idea Forge 升级</b></summary>
+
+v3.0.0 之前，noidea 叫 **Idea Forge**（`idea-forge`）。重新运行安装脚本即可自动迁移：Copilot / AGENTS.md 中的段落改用新标记，旧的 `idea-forge` 技能文件会被删除（不加 `-f` 时会先询问）。命令改为 `/noidea`。`IDEA_FORGE_REF` 仍可作为 `NOIDEA_REF` 的别名使用。
+
+</details>
+
+## 设计理念
+
+参考了 Anthropic 的 [skill-creator](https://github.com/anthropics/skills/tree/main/skills/skill-creator) 和 [obra/superpowers](https://github.com/obra/superpowers) 等开源技能：
+
+- **渐进式披露。** `SKILL.md` 保持精简。创意视角、搜索模板、评分规则和领域种子放在 `references/`，只在用到时加载。
+- **描述即触发。** 技能描述里列出大量中英文说法，模糊的请求也能触发。
+- **回应比描述容易。** 从 9 个具体选项里挑，比从零说清楚自己想要什么轻松得多。
+- **创意是假设。** 每份计划都以一个低成本测试和一个止损点收尾。
+
+## 常见问题
+
+**需要联网吗？**
+不需要。有搜索工具时，创意可以基于真实讨论标注 `[Sourced]`；没有时，noidea 会说明一次，并全部标注 `[Inferred]`。
+
+**会读我的代码吗？**
+只会轻量读取：你的消息，以及存在时的 README、包清单或记忆文件。不会扫描代码库，也不读提交历史，"假设"那一行会告诉你它用了哪些信息。
+
+**用什么语言回答？**
+跟随你。中文提问中文回答，英文提问英文回答。
+
+**它会直接开始写代码吗？**
+不会。深度拆解之后，它会提议搭建 MVP 骨架、起草落地页文案或继续打磨创意，等你决定。
+
+## 项目结构
 
 ```
 noidea/
-├── SKILL.md          # 核心技能：流程、输出格式、约束
-├── references/       # 按需加载
-│   ├── lenses.md     # 创意透镜与具体性检验
-│   ├── research.md   # 搜索查询与证据标签
-│   ├── deep-dive.md  # 深度拆解卡片与 48 小时验证
-│   ├── scoring.md    # 评分矩阵与推荐
-│   └── domains.md    # 探索模式的领域种子
-├── install.sh        # 多 Agent 安装器（复制或内联 references/）
-├── README.md / README_CN.md
-├── CONTRIBUTING.md
-├── CHANGELOG.md
-└── CLAUDE.md
+├── SKILL.md            # 技能本体：流程、输出格式、规则
+├── references/         # 按需加载
+│   ├── lenses.md       # 创意视角与具体性检验
+│   ├── research.md     # 搜索模板与证据标签
+│   ├── deep-dive.md    # 深度拆解卡片与 48 小时验证
+│   ├── scoring.md      # 评分矩阵与推荐
+│   └── domains.md      # 探索模式的领域种子
+├── install.sh          # 支持 13 种 Agent 的安装脚本
+└── README.md · README_CN.md · CHANGELOG.md · CONTRIBUTING.md
 ```
 
 ## 参与贡献
 
-欢迎贡献！详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
-
-贡献方式：
+欢迎贡献，尤其是：
 
 - 在 `references/domains.md` 中补充领域种子
-- 优化透镜与评分体系
-- 分享基于 noidea 建议构建的真实项目案例
-- 翻译到更多语言
+- 改进创意视角或评分规则
+- 分享你基于 noidea 创意做出的项目（哪些有效，哪些没用）
+- 支持更多 Agent
+
+开发流程和安装脚本的测试方法见 [CONTRIBUTING.md](CONTRIBUTING.md)，版本记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 许可证
 
-MIT © 2026 — 详见 [LICENSE](LICENSE)。
-
-## 致谢
-
-为 [Claude Code](https://claude.ai/code) 构建 — AI 驱动的软件工程命令行工具。
+[MIT](LICENSE)
