@@ -29,6 +29,9 @@ d=$(mktemp -d) && cd "$d" && git init -q
 find .claude -type f          # SKILL.md plus references/*.md
 /path/to/idea-forge/install.sh -t cursor -l -f   # single file with references inlined
 /path/to/idea-forge/install.sh -u -t claude -l
+printf '# mine\n' > AGENTS.md                    # shared file with your own content
+/path/to/idea-forge/install.sh -t agents -f && /path/to/idea-forge/install.sh -u -t agents
+cat AGENTS.md                                    # only '# mine' should remain
 ```
 
 Then invoke the skill in your agent with a vague prompt ("给我灵感", "what should I build") and check that it shows ideas before asking anything.
@@ -37,7 +40,7 @@ Then invoke the skill in your agent with a vague prompt ("给我灵感", "what s
 
 - Keep the zero-input rule: no questions before ideas, at most one optional question after
 - Keep the two stages (Round 1 tiers, then deep dive)
-- Maintain the idea format: `[#] Name — Pain + Solution [Domain][Form][Time Window]` with a Sourced/Inferred label
+- Maintain the idea format: `[#] Name — Pain + Solution [Domain][Form][Time Window] [Sourced: <url> | Inferred]` plus a "for whom + trigger" line
 - Preserve both Chinese and English trigger phrases
 - Keep English and Chinese docs in sync
 - Never invent links, statistics or user counts

@@ -25,6 +25,7 @@ d=$(mktemp -d) && cd "$d" && git init -q
 /path/to/idea-forge/install.sh -t claude -l -f && find .claude -type f
 /path/to/idea-forge/install.sh -t cursor -l -f && grep -c 'references/' .cursor/rules/idea-forge.mdc
 /path/to/idea-forge/install.sh -u -t claude -l
+printf '# mine\n' > AGENTS.md && /path/to/idea-forge/install.sh -t agents -f && /path/to/idea-forge/install.sh -u -t agents && cat AGENTS.md  # only '# mine' left
 ```
 
 ## Conventions
@@ -33,7 +34,8 @@ d=$(mktemp -d) && cd "$d" && git init -q
 - Zero-input rule: never ask questions before showing ideas. Infer a profile, state assumptions in one line
 - Ask at most ONE optional question, and only after Round 1
 - Two stages: Round 1 (9 ideas in Safe / Stretch / Wild tiers, 3 each) then Stage 2 deep dive. Don't collapse them
-- Idea format: `[#] Name — Pain + Solution [Domain][Form][Time Window] [Sourced|Inferred]` plus a "for whom + trigger" line
+- Idea format: `[#] Name — Pain + Solution [Domain][Form][Time Window] [Sourced: <url> | Inferred]` plus a "for whom + trigger" line
 - Progressive disclosure: put long material in `references/`, keep SKILL.md short. Any new reference file must be added to `REF_FILES` in install.sh
 - Bilingual support: Chinese input gets Chinese output, English gets English; update README.md and README_CN.md together
-- install.sh must stay bash-compatible (no bashisms beyond arrays)
+- install.sh targets bash 3.2+ (macOS default). Prompts read from /dev/tty so `curl | bash` works
+- Shared files (Copilot instructions, AGENTS.md) are only touched between `<!-- idea-forge:start -->` and `<!-- idea-forge:end -->`; never overwrite or delete the user's own content
