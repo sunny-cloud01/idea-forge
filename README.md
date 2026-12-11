@@ -17,7 +17,7 @@ A [Claude Code](https://claude.ai/code) skill (also installable for Cursor, Copi
 1. **Zero-input start**: infers your skills and interests from your message, repo and language, states its assumptions in one line, and never blocks on questions
 2. **Round 1 in 3 tiers**: 9 curated ideas, split into Safe, Stretch and Wild, plus Top 3 picks for you
 3. **React, don't answer**: steer with short commands instead of describing what you want
-4. **Evidence labels**: every idea is marked `[Sourced]` (real link) or `[Inferred]`
+4. **Evidence labels**: every idea is marked `[Sourced: <url>]` (with the link that backs it) or `[Inferred]`
 5. **Deep-dive card**: one page per picked idea, ending in a 48-hour validation experiment
 6. **Ranking**: 1-5 scoring table and scenario recommendations when you compare 2+ ideas
 
@@ -28,7 +28,7 @@ Zero-input start → Round 1 (9 ideas, 3 tiers) → You react → Deep-dive card
 ```
 
 1. Say anything, even "给我灵感". The skill infers a profile and states its assumptions in one line.
-2. **Round 1** shows 9 ideas: **Safe** (3, validated demand, quick to ship), **Stretch** (3, some novelty), **Wild** (3, contrarian or early bets). Each idea passes a specificity gate (a named user, a trigger moment, no generic "AI-powered X").
+2. **Round 1** shows 9 ideas: **Safe** (3, proven category, quick to ship), **Stretch** (3, some novelty), **Wild** (3, contrarian or early bets). Each idea passes a specificity gate (a named user, a trigger moment, no generic "AI-powered X").
 3. React with a command:
 
 | Command                   | Effect                                |
@@ -39,7 +39,7 @@ Zero-input start → Round 1 (9 ideas, 3 tiers) → You react → Deep-dive card
 | `different direction`     | New Round 1 in another direction      |
 | `surprise me`             | Unexpected picks                      |
 | `combine #a #b`           | Merge two ideas                       |
-| `more`                    | Expand to 20+ ideas (on request only) |
+| `more`                    | Another 9 ideas, no repeats    |
 | `you pick`                | Deep dive the Top 3                   |
 
 4. The **deep-dive card** covers positioning, who and scenario, 3 core features, differentiation against named alternatives, monetization, MVP scope, a **48-hour validation experiment** (success metric plus kill criterion), first 10 users, and the main risk.
@@ -98,7 +98,8 @@ Run `./install.sh --list` to see all supported agents and their paths.
 - Skill-folder agents (Claude Code, Hermes, OpenCode): `references/*.md` is copied next to `SKILL.md`.
 - Single-file agents (Cursor, Windsurf, Copilot, Cline, Aider, Codex, Gemini, Roo, Reasonix, AGENTS.md): the reference files are appended to the one file under their own headings.
 - Remote install downloads `SKILL.md` and every reference file, and fails if any download fails.
-- Uninstall (`-u`) removes `SKILL.md`, `references/` and the skill folder for skill-folder agents.
+- Copilot and AGENTS.md files are shared with your own instructions. Idea Forge writes only between `<!-- idea-forge:start -->` and `<!-- idea-forge:end -->` markers; reinstalling updates that block and leaves the rest of the file alone.
+- Uninstall (`-u`) removes `SKILL.md`, `references/` and the skill folder for skill-folder agents. For Copilot and AGENTS.md it removes only the marked block, and deletes the file only if nothing else is left. `-u -a` removes it from every agent.
 
 ### Remote Install (via curl)
 
@@ -107,7 +108,13 @@ curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/idea-forge/main/insta
 curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/idea-forge/main/install.sh | bash -s -- -t cursor -g
 ```
 
-Remote installs download `SKILL.md` and all `references/` files first and abort with a non-zero exit if any fail. Set `IDEA_FORGE_REF=<tag-or-commit>` to pin a version (default: `main`).
+Remote installs download `SKILL.md` and all `references/` files first and abort with a non-zero exit if any fail. Set `IDEA_FORGE_REF=<tag-or-commit>` to pin a version (default: `main`), e.g. `curl -fsSL … | IDEA_FORGE_REF=<commit-sha> bash`.
+
+To upgrade an existing install, add `-f`. Without it the installer asks before overwriting (it reads your answer from the terminal), and skips the file if there is no terminal:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/idea-forge/main/install.sh | bash -s -- -f
+```
 
 ### Uninstall
 
@@ -115,6 +122,7 @@ Remote installs download `SKILL.md` and all `references/` files first and abort 
 ./install.sh -u                  # Remove from Claude Code (default)
 ./install.sh -u -t cursor        # Remove from Cursor
 ./install.sh -u -t claude -g     # Remove global install
+./install.sh -u -a               # Remove from every agent in this project
 ```
 
 ## Usage
@@ -139,7 +147,7 @@ No details are required. The skill picks focused or explore mode from your input
 ## Example Output
 
 ```
-Assuming: solo dev, weekend to 2 weeks, learning plus small income. Say the word to change.
+Assuming (from your repo: TypeScript, GitHub Actions): solo dev, weekend to 2 weeks, learning plus small income. Say the word to change.
 
 SAFE
 [1] InvoiceNag — Freelancers chase late invoices by hand; a CLI drafts and schedules
@@ -148,7 +156,7 @@ SAFE
 
 STRETCH
 [4] PRReadme — Reviewers skim huge PRs; a GitHub Action posts a "what changed and why"
-    summary comment [Dev Tools][Extension][1-2 weeks] [Sourced]
+    summary comment [Dev Tools][Extension][1-2 weeks] [Sourced: <HN thread URL>]
     For small teams, when a PR passes 400 changed lines.
 
 WILD
@@ -171,7 +179,7 @@ Lessons borrowed from open-source skills such as Anthropic's skill-creator and o
 - **Concise SKILL.md with a pushy description**: the description is the trigger, so it lists many English and Chinese phrasings.
 - **Produce first, then ask**: brainstorming skills often ask many questions first. Idea Forge inverts that and asks at most one optional question after the ideas.
 - **Specificity gate**: ideas without a named user and trigger moment are dropped, which removes generic "AI-powered X for Y" output.
-- **Honest evidence**: `[Sourced]` or `[Inferred]` labels, and no invented links or statistics.
+- **Honest evidence**: `[Sourced: <url>]` or `[Inferred]` labels, and no invented links or statistics.
 - **Short curated rounds**: 9 ideas in 3 tiers read in two minutes, and reacting is easier than describing.
 
 ## Repository Structure

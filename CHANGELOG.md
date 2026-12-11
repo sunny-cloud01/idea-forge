@@ -1,6 +1,27 @@
 # Changelog
 
-## [2.0.0]
+## [2.0.1] - 2026-12-11
+
+### Fixed
+
+- Uninstalling `copilot` or `agents` no longer deletes the whole `copilot-instructions.md` / `AGENTS.md`. Idea Forge now writes only between `<!-- idea-forge:start -->` and `<!-- idea-forge:end -->` markers; reinstalling updates that block instead of overwriting the file (`agents`) or appending another copy (`copilot`). Unmarked copies from older versions are left untouched with a warning
+- Upgrading with the curl one-liner no longer exits silently: prompts read from the terminal, and print a "re-run with -f" hint when there is none
+- A local checkout with a missing reference file now aborts and names the file, instead of silently installing `main` from GitHub. Remote installs print the URL they download from
+- `IDEA_FORGE_REF` only accepts tag, branch or commit names (no `..`)
+- `-t` without a value prints a clear error; unknown targets no longer exit silently
+- `-a` outside a git repo requires `-l` or `-g` instead of writing 13 files into `$HOME`; `-u -a` uninstalls from every agent
+- Uninstall reports when it keeps `references/` because it contains other files
+- Single-file outputs no longer embed SKILL.md's YAML frontmatter (the Cursor `.mdc` had two frontmatter blocks); help text colors render
+
+### Changed
+
+- `[Sourced]` is now `[Sourced: <url>]`, so every sourced idea carries its link; the self-check verifies it
+- Profile inference reads at most 2-3 cheap signals (no commit history) and the "Assuming" line names them
+- Description says "specific, testable" instead of "validated-feeling", and triggers on "brainstorm project ideas" rather than bare "brainstorm"; Safe tier is "proven category"
+- `more` returns another 9 ideas; added `Service` form tag; Stage 2 confirms named alternatives when search is available
+- README: upgrade instructions with `-f`, `IDEA_FORGE_REF` example, shared-file markers; Chinese README gains the remote-install note
+
+## [2.0.0] - 2026-12-11
 
 ### Changed
 

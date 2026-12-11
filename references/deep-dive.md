@@ -17,7 +17,7 @@ One card per selected idea. Keep each card to about one page. Use the user's lan
 
 ## Rules
 
-- Name real alternatives only; if unsure, say "closest alternatives I know of" and flag to verify.
+- Name real alternatives only. With a search tool, confirm each one exists. Without one, or if unsure, say "closest alternatives I know of" and flag them to verify.
 - Numbers are targets or estimates, labeled as such.
 - Flag regulatory or compliance exposure here if any.
 

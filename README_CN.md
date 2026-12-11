@@ -17,7 +17,7 @@
 1. **零输入启动**：从你的消息、仓库和语言中推断技能与兴趣，用一行话说明假设，绝不被提问卡住
 2. **第一轮分三档**：9 个精选创意，分为稳妥、进阶、狂野三档，外加"为你推荐的 Top 3"
 3. **反应而非回答**：用简短指令调整方向，不必描述你想要什么
-4. **证据标签**：每个创意标注 `[Sourced]`（有真实链接）或 `[Inferred]`（推断）
+4. **证据标签**：每个创意标注 `[Sourced: <url>]`（附上支撑它的真实链接）或 `[Inferred]`（推断）
 5. **深度拆解卡片**：每个选中的创意一页纸，以 48 小时验证实验收尾
 6. **排序**：对比 2 个及以上创意时给出 1-5 分评分表和场景化推荐
 
@@ -28,7 +28,7 @@
 ```
 
 1. 随便说点什么，哪怕只是"给我灵感"。技能会推断画像，并用一行话说明假设。
-2. **第一轮**展示 9 个创意：**稳妥**（3 个，需求已验证、能快速上线）、**进阶**（3 个，有一定新意）、**狂野**（3 个，反共识或早期押注）。每个创意都要通过具体性检验（有明确的用户、触发时刻，拒绝泛泛的"AI 驱动的 X"）。
+2. **第一轮**展示 9 个创意：**稳妥**（3 个，成熟品类、能快速上线）、**进阶**（3 个，有一定新意）、**狂野**（3 个，反共识或早期押注）。每个创意都要通过具体性检验（有明确的用户、触发时刻，拒绝泛泛的"AI 驱动的 X"）。
 3. 用指令回应：
 
 | 指令                      | 效果                           |
@@ -39,7 +39,7 @@
 | `different direction`     | 换个方向重新生成第一轮         |
 | `surprise me`             | 来点意外的                     |
 | `combine #a #b`           | 合并两个创意                   |
-| `more`                    | 扩展到 20+ 个创意（仅在要求时）|
+| `more`                    | 再来 9 个创意，不重复           |
 | `you pick`                | 深度拆解 Top 3                 |
 
 4. **深度拆解卡片**包含：定位、用户与场景、3 个核心功能、与具名竞品的差异化、变现、MVP 范围、**48 小时验证实验**（成功指标加放弃标准）、前 10 个用户的获取方式、主要风险。
@@ -98,7 +98,8 @@
 - 技能目录型 Agent（Claude Code、Hermes、OpenCode）：把 `references/*.md` 复制到 `SKILL.md` 旁边。
 - 单文件型 Agent（Cursor、Windsurf、Copilot、Cline、Aider、Codex、Gemini、Roo、Reasonix、AGENTS.md）：把参考文件按标题追加到同一个文件中。
 - 远程安装会下载 `SKILL.md` 和每个参考文件，任一文件下载失败则安装失败（退出码非零）。可用 `IDEA_FORGE_REF=<tag 或 commit>` 固定版本（默认 `main`）。
-- 卸载（`-u`）会为技能目录型 Agent 删除 `SKILL.md`、`references/` 和技能目录。
+- Copilot 和 AGENTS.md 文件里也有你自己的指令。Idea Forge 只写入 `<!-- idea-forge:start -->` 与 `<!-- idea-forge:end -->` 两个标记之间的内容；重复安装只更新这一段，文件其余内容不动。
+- 卸载（`-u`）会为技能目录型 Agent 删除 `SKILL.md`、`references/` 和技能目录。对 Copilot 和 AGENTS.md 只删除标记之间的内容，文件里没有其他内容时才删除文件。`-u -a` 会从所有 Agent 中移除。
 
 ### 远程安装（通过 curl）
 
@@ -107,12 +108,21 @@ curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/idea-forge/main/insta
 curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/idea-forge/main/install.sh | bash -s -- -t cursor -g
 ```
 
+远程安装会先下载 `SKILL.md` 和全部 `references/` 文件，任一失败就以非零退出码中止。可用 `IDEA_FORGE_REF=<tag 或 commit>` 固定版本（默认 `main`），例如 `curl -fsSL … | IDEA_FORGE_REF=<commit-sha> bash`。
+
+升级已有安装时加上 `-f`。不加的话，安装脚本会在覆盖前询问（从终端读取你的回答），没有终端时则跳过该文件：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/idea-forge/main/install.sh | bash -s -- -f
+```
+
 ### 卸载
 
 ```bash
 ./install.sh -u                  # 从 Claude Code 移除（默认）
 ./install.sh -u -t cursor        # 从 Cursor 移除
 ./install.sh -u -t claude -g     # 移除全局安装
+./install.sh -u -a               # 从本项目的所有 Agent 中移除
 ```
 
 ## 使用方法
@@ -137,7 +147,7 @@ curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/idea-forge/main/insta
 ## 输出示例
 
 ```
-假设：独立开发者，周末到 2 周，目标是学习加少量收入。想改请直接说。
+假设（依据你的仓库：TypeScript、GitHub Actions）：独立开发者，周末到 2 周，目标是学习加少量收入。想改请直接说。
 
 稳妥
 [1] 催款喵 — 自由职业者手动催款很尴尬；命令行工具读取 CSV，自动生成并定时发送
@@ -146,7 +156,7 @@ curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/idea-forge/main/insta
 
 进阶
 [4] PRReadme — 评审者看不完超大 PR；GitHub Action 自动评论"改了什么、为什么改"
-    [开发工具][插件][1-2 周] [Sourced]
+    [开发工具][插件][1-2 周] [Sourced: <HN 帖子链接>]
     适合小团队，PR 超过 400 行变更时。
 
 狂野
@@ -169,7 +179,7 @@ curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/idea-forge/main/insta
 - **精简的 SKILL.md 与"强势"的描述**：description 就是触发器，因此列出大量中英文说法。
 - **先产出，再提问**：很多头脑风暴类技能先问一堆问题。Idea Forge 反过来，创意之后最多问一个可选问题。
 - **具体性检验**：没有明确用户和触发时刻的创意会被剔除，避免泛泛的"AI 驱动的 X"。
-- **诚实的证据**：`[Sourced]` 或 `[Inferred]` 标签，不编造链接和数据。
+- **诚实的证据**：`[Sourced: <url>]` 或 `[Inferred]` 标签，不编造链接和数据。
 - **简短的精选轮次**：3 档 9 个创意，两分钟读完；做出反应比描述需求更容易。
 
 ## 仓库结构
