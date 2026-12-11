@@ -7,25 +7,50 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Claude%20Code-Skill-6C4DFF?style=flat-square&logo=anthropic" alt="Claude Code Skill">
   <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="License: MIT">
-  <img src="https://img.shields.io/badge/version-1.0.0-333?style=flat-square" alt="Version 1.0.0">
+  <img src="https://img.shields.io/badge/version-2.0.0-333?style=flat-square" alt="Version 2.0.0">
 </p>
 
-A [Claude Code](https://claude.ai/code) skill for structured opportunity discovery and idea generation. Turn pain points into actionable project ideas through a two-stage process: broad discovery → deep validation.
-
-## Modes
-
-| Mode        | Trigger                                                          | Output                   |
-| ----------- | ---------------------------------------------------------------- | ------------------------ |
-| **Focused** | User specifies a domain (e.g. "remote work tools", "独居饮食")   | 15–20 deep-dive ideas    |
-| **Explore** | User has no direction ("给我灵感", "I don't know what to build") | 30–40 multi-domain ideas |
+A [Claude Code](https://claude.ai/code) skill (also installable for Cursor, Copilot, Windsurf and 10+ other agents) that turns "I have no idea" into a short list of specific, actionable project ideas. You don't fill in a questionnaire. It infers your profile, shows ideas first, and asks at most one optional question afterwards.
 
 ## What This Skill Does
 
-1. **Context collection** — Understands your skills, time budget, and goals before generating anything
-2. **Web-augmented discovery** — Scans recent trends and pain points in target domains
-3. **Structured idea cards** — Each idea tagged with domain, product form, and estimated build time
-4. **Deep dive** — Full breakdown with tech stack, monetization, competitive analysis, MVP definition
-5. **Priority ranking** — Matrix scoring + scenario-based recommendations
+1. **Zero-input start**: infers your skills and interests from your message, repo and language, states its assumptions in one line, and never blocks on questions
+2. **Round 1 in 3 tiers**: 9 curated ideas, split into Safe, Stretch and Wild, plus Top 3 picks for you
+3. **React, don't answer**: steer with short commands instead of describing what you want
+4. **Evidence labels**: every idea is marked `[Sourced]` (real link) or `[Inferred]`
+5. **Deep-dive card**: one page per picked idea, ending in a 48-hour validation experiment
+6. **Ranking**: 1-5 scoring table and scenario recommendations when you compare 2+ ideas
+
+## Workflow
+
+```
+Zero-input start → Round 1 (9 ideas, 3 tiers) → You react → Deep-dive card → Next step
+```
+
+1. Say anything, even "给我灵感". The skill infers a profile and states its assumptions in one line.
+2. **Round 1** shows 9 ideas: **Safe** (3, validated demand, quick to ship), **Stretch** (3, some novelty), **Wild** (3, contrarian or early bets). Each idea passes a specificity gate (a named user, a trigger moment, no generic "AI-powered X").
+3. React with a command:
+
+| Command                   | Effect                                |
+| ------------------------- | ------------------------------------- |
+| a number (e.g. `3`)       | Deep dive that idea                   |
+| `more like #n`            | More ideas close to #n                |
+| `less like #n`            | Move away from #n                     |
+| `different direction`     | New Round 1 in another direction      |
+| `surprise me`             | Unexpected picks                      |
+| `combine #a #b`           | Merge two ideas                       |
+| `more`                    | Expand to 20+ ideas (on request only) |
+| `you pick`                | Deep dive the Top 3                   |
+
+4. The **deep-dive card** covers positioning, who and scenario, 3 core features, differentiation against named alternatives, monetization, MVP scope, a **48-hour validation experiment** (success metric plus kill criterion), first 10 users, and the main risk.
+5. Pick 2+ ideas and you also get a scoring table and recommendations (weekend, long-term, fastest revenue, learning).
+
+## Modes
+
+| Mode        | Trigger                                                          | Behavior                                  |
+| ----------- | ---------------------------------------------------------------- | ----------------------------------------- |
+| **Focused** | You name a domain (e.g. "remote work tools", "独居饮食")         | All ideas inside that domain              |
+| **Explore** | No direction ("给我灵感", "I don't know what to build")          | Ideas spread across 4+ domains            |
 
 ## Installation
 
@@ -52,13 +77,13 @@ A [Claude Code](https://claude.ai/code) skill for structured opportunity discove
 
 | Agent              | Flag       | Install Path                           |
 | ------------------ | ---------- | -------------------------------------- |
-| **Claude Code**    | `claude`   | `.claude/skills/idea-forge/SKILL.md`   |
+| **Claude Code**    | `claude`   | `.claude/skills/idea-forge/SKILL.md` + `references/` |
 | **Cursor**         | `cursor`   | `.cursor/rules/idea-forge.mdc`         |
 | **Windsurf**       | `windsurf` | `.windsurf/rules/idea-forge.md`        |
 | **GitHub Copilot** | `copilot`  | `.github/copilot-instructions.md`      |
 | **Cline**          | `cline`    | `.clinerules/idea-forge.md`            |
-| **Hermes Agent**   | `hermes`   | `.hermes/skills/idea-forge/SKILL.md`   |
-| **OpenCode**       | `opencode` | `.opencode/skills/idea-forge/SKILL.md` |
+| **Hermes Agent**   | `hermes`   | `.hermes/skills/idea-forge/SKILL.md` + `references/` |
+| **OpenCode**       | `opencode` | `.opencode/skills/idea-forge/SKILL.md` + `references/` |
 | **Reasonix**       | `reasonix` | `.reasonix/skills/idea-forge.md`       |
 | **Aider**          | `aider`    | `.aider.conf.md`                       |
 | **OpenAI Codex**   | `codex`    | `.codex/rules/idea-forge.md`           |
@@ -68,12 +93,21 @@ A [Claude Code](https://claude.ai/code) skill for structured opportunity discove
 
 Run `./install.sh --list` to see all supported agents and their paths.
 
+**How references are installed.** `SKILL.md` loads detail files from `references/` only when needed (progressive disclosure).
+
+- Skill-folder agents (Claude Code, Hermes, OpenCode): `references/*.md` is copied next to `SKILL.md`.
+- Single-file agents (Cursor, Windsurf, Copilot, Cline, Aider, Codex, Gemini, Roo, Reasonix, AGENTS.md): the reference files are appended to the one file under their own headings.
+- Remote install downloads `SKILL.md` and every reference file, and fails if any download fails.
+- Uninstall (`-u`) removes `SKILL.md`, `references/` and the skill folder for skill-folder agents.
+
 ### Remote Install (via curl)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/idea-forge/main/install.sh | bash
 curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/idea-forge/main/install.sh | bash -s -- -t cursor -g
 ```
+
+Remote installs download `SKILL.md` and all `references/` files first and abort with a non-zero exit if any fail. Set `IDEA_FORGE_REF=<tag-or-commit>` to pin a version (default: `main`).
 
 ### Uninstall
 
@@ -85,7 +119,7 @@ curl -fsSL https://raw.githubusercontent.com/sunny-cloud01/idea-forge/main/insta
 
 ## Usage
 
-Invoke the skill in Claude Code with any of these triggers:
+Invoke the skill with:
 
 ```
 /idea-forge
@@ -94,39 +128,69 @@ Invoke the skill in Claude Code with any of these triggers:
 Or just say:
 
 - "brainstorm some project ideas"
-- "帮我找一些创业idea"
+- "what should I build?"
+- "I don't know what to build"
 - "find opportunities in healthcare AI"
-- "最近有什么值得做的产品方向？"
+- "给我灵感"
 - "痛点分析：远程办公"
 
-The skill will automatically detect your mode (focused vs. explore) based on your input.
-
-## Workflow
-
-```
-Context Collection → Idea List → You Pick Favorites → Deep Dive + Ranking
-```
-
-1. Answer 3 quick questions about your capabilities, time, and goals
-2. Browse the generated idea list and pick a few that interest you
-3. Get a full deep-dive breakdown for each selected idea
-4. Receive a priority ranking matrix + scenario-based recommendations
+No details are required. The skill picks focused or explore mode from your input.
 
 ## Example Output
 
 ```
-[5] MealMate — AI-powered meal planning for solo diners,
-     reducing food waste and decision fatigue [饮食][App][周末能做]
+Assuming: solo dev, weekend to 2 weeks, learning plus small income. Say the word to change.
+
+SAFE
+[1] InvoiceNag — Freelancers chase late invoices by hand; a CLI drafts and schedules
+    polite reminders from a CSV [Finance][CLI][Weekend hack] [Inferred]
+    For freelance designers, the day an invoice turns 7 days overdue.
+
+STRETCH
+[4] PRReadme — Reviewers skim huge PRs; a GitHub Action posts a "what changed and why"
+    summary comment [Dev Tools][Extension][1-2 weeks] [Sourced]
+    For small teams, when a PR passes 400 changed lines.
+
+WILD
+[7] ShelfLife — Households throw away food because expiry dates live on packages;
+    a receipt-photo bot tracks them [Daily Life][Bot][1 month] [Inferred]
+    For solo renters, right after a grocery run.
+
+Top 3 for you: #1 (ships this weekend), #4 (matches your repo), #7 (best story)
+
+Reply with a number, "more like #4", "different direction", "surprise me" or "combine #1 #4".
 ```
 
-Each deep dive covers:
+A deep-dive card then ends with a validation experiment, for example: "Post a mock-up in two freelancer communities. Success: 10 replies asking for access. Kill: fewer than 3 in 48 hours."
 
-- Project name & positioning
-- Core features & implementation path
-- Real pain point scenario
-- Monetization & business value
-- Competitors & differentiation
-- MVP definition & success metric
+## Design Principles
+
+Lessons borrowed from open-source skills such as Anthropic's skill-creator and obra/superpowers:
+
+- **Progressive disclosure**: `SKILL.md` stays short; lenses, research, scoring and domain seeds live in `references/` and load only when needed.
+- **Concise SKILL.md with a pushy description**: the description is the trigger, so it lists many English and Chinese phrasings.
+- **Produce first, then ask**: brainstorming skills often ask many questions first. Idea Forge inverts that and asks at most one optional question after the ideas.
+- **Specificity gate**: ideas without a named user and trigger moment are dropped, which removes generic "AI-powered X for Y" output.
+- **Honest evidence**: `[Sourced]` or `[Inferred]` labels, and no invented links or statistics.
+- **Short curated rounds**: 9 ideas in 3 tiers read in two minutes, and reacting is easier than describing.
+
+## Repository Structure
+
+```
+idea-forge/
+├── SKILL.md          # Core skill: flow, output format, constraints
+├── references/       # Loaded on demand
+│   ├── lenses.md     # Idea lenses and specificity gate
+│   ├── research.md   # Search queries and evidence labels
+│   ├── deep-dive.md  # Deep-dive card and 48-hour validation
+│   ├── scoring.md    # Scoring matrix and recommendations
+│   └── domains.md    # Domain seeds for explore mode
+├── install.sh        # Multi-agent installer (copies or inlines references/)
+├── README.md / README_CN.md
+├── CONTRIBUTING.md
+├── CHANGELOG.md
+└── CLAUDE.md
+```
 
 ## Contributing
 
@@ -134,8 +198,8 @@ Contributions welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 Ways to contribute:
 
-- Add new domain templates
-- Improve the scoring rubric
+- Add domain seeds to `references/domains.md`
+- Improve lenses and the scoring rubric
 - Add case studies of real projects built from Idea Forge
 - Translate to additional languages
 

@@ -13,26 +13,34 @@ Thanks for your interest in improving Idea Forge.
 ## How to Submit Changes
 
 1. Fork the repo
-2. Make your changes to `SKILL.md`
-3. Test the skill locally in Claude Code
-4. Open a pull request with a clear description of what changed and why
+2. Edit `SKILL.md` (flow and format) or `references/*.md` (detail). Put long material in `references/` and keep `SKILL.md` short
+3. If you add a reference file, add it to `REF_FILES` in `install.sh`
+4. Update `README.md` and `README_CN.md` together, and add a `CHANGELOG.md` entry
+5. Test locally (below)
+6. Open a pull request with a clear description of what changed and why
 
 ## Testing Your Changes
 
-Copy your modified `SKILL.md` to your local skills directory:
+Run `bash -n install.sh`, then install into a temporary git repo. Never install inside this repo.
 
 ```bash
-cp SKILL.md ~/.claude/skills/idea-forge/SKILL.md
+d=$(mktemp -d) && cd "$d" && git init -q
+/path/to/idea-forge/install.sh -t claude -l -f
+find .claude -type f          # SKILL.md plus references/*.md
+/path/to/idea-forge/install.sh -t cursor -l -f   # single file with references inlined
+/path/to/idea-forge/install.sh -u -t claude -l
 ```
 
-Then invoke the skill in Claude Code and verify it behaves as expected.
+Then invoke the skill in your agent with a vague prompt ("给我灵感", "what should I build") and check that it shows ideas before asking anything.
 
 ## Guidelines
 
-- Keep the two-stage workflow intact (discovery → deep dive)
-- Maintain the compact idea format: `[编号] Name — Pain + Solution [领域][形态][时间窗口]`
+- Keep the zero-input rule: no questions before ideas, at most one optional question after
+- Keep the two stages (Round 1 tiers, then deep dive)
+- Maintain the idea format: `[#] Name — Pain + Solution [Domain][Form][Time Window]` with a Sourced/Inferred label
 - Preserve both Chinese and English trigger phrases
-- Add new sections rather than removing existing ones unless there's a clear reason
+- Keep English and Chinese docs in sync
+- Never invent links, statistics or user counts
 - Follow the existing tone: direct, opinionated, concrete
 
 ## Code of Conduct
